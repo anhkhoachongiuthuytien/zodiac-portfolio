@@ -126,8 +126,8 @@ export const VIRGO_SIGNATURE_STARS: VirgoStarTrait[] = [
 
 export const OWNER_PROFILE: OwnerProfile = {
   fullName: "TRỊNH LÊ THUỲ DƯƠNG",
-  identifier: "XỬ NỮ (VIRGO) · MSSV: 25031109 · K70 NHÂN HỌC",
-  organization: "ĐH KHOA HỌC XÃ HỘI & NHÂN VĂN · VNU-USSH",
+  identifier: "MSSV: 25031109 · K70 NHÂN HỌC",
+  organization: "ĐH KHXH&NV · VNU-USSH",
   avatarImage: withBasePath("/images/avatar.jpg"),
   personalZodiac: "virgo",
   quote: "“Một chút mộng mơ, một chút công nghệ, vô vàn cách để sáng tạo.”",

@@ -262,7 +262,7 @@ export function CardinalStarDialClient() {
           }}
         >
           {/* Responsive Square Astrolabe Stage */}
-          <div className="relative aspect-square w-[min(68vh,54vw,560px)]">
+          <div className="relative aspect-square w-[min(64vh,52vw,540px)]">
             {/* Fixed Zenith Target Reticle Diamond at 12 o'clock (shows which branch rotated into lock!) */}
             <div
               aria-hidden="true"
@@ -477,17 +477,17 @@ export function CardinalStarDialClient() {
                 </span>
               </div>
 
-              <span className="relative z-10 font-coords mt-1.5 text-[7.5px] text-[var(--gold)] lg:text-[8.5px]">
+              <span className="relative z-10 font-coords mt-1.5 whitespace-nowrap text-[7.5px] text-[var(--gold)] lg:text-[8.5px]">
                 {OWNER_PROFILE.identifier}
               </span>
 
               <ApertureMaskReveal triggerKey="owner-center" className="relative z-10 mt-0.5">
-                <h1 className="font-engraved text-[clamp(0.95rem,1.68vw,1.46rem)] font-semibold leading-[1.2] text-[var(--ink-primary)]">
+                <h1 className="font-engraved whitespace-nowrap text-[clamp(0.95rem,1.62vw,1.42rem)] font-semibold leading-[1.2] text-[var(--ink-primary)]">
                   {OWNER_PROFILE.fullName}
                 </h1>
               </ApertureMaskReveal>
 
-              <p className="relative z-10 font-coords mt-0.5 inline-flex items-center justify-center gap-1.5 text-[7px] text-[var(--ink-muted)] lg:text-[8px]">
+              <p className="relative z-10 font-coords mt-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-[7.5px] text-[var(--ink-muted)] lg:text-[8.5px]">
                 <Image
                   src={withBasePath("/images/logo-ussh.png")}
                   alt="USSH"
@@ -506,7 +506,7 @@ export function CardinalStarDialClient() {
                 <ReticleCoordinateReadout
                   longitude={displayDeg}
                   raDec={activeSign.raDec}
-                  className="text-[7px] text-[var(--gold)] lg:text-[8px]"
+                  className="whitespace-nowrap text-[7px] text-[var(--gold)] lg:text-[7.5px]"
                 />
               </div>
             </div>
@@ -608,13 +608,12 @@ export function CardinalStarDialClient() {
 
         {/* Bottom Scroll Cue (fades smoothly as Astrolabe begins gliding left) */}
         <div
-          className="flex flex-col items-center gap-2 transition-opacity duration-500"
+          className="flex flex-col items-center gap-1.5 pt-4 transition-opacity duration-500"
           style={{ opacity: Math.max(0, 1 - scrollShift * 2.1) }}
         >
-          <span className="font-coords text-[10px] text-[var(--gold)]">
-            CUỘN XUỐNG ĐỂ THU NHỎ, DỊCH TRÁI & XOAY 4 NHÁNH THIÊN CẦU
+          <span className="font-coords text-[9.5px] text-[var(--gold)]">
+            CUỘN XUỐNG ĐỂ KHÁM PHÁ ↓
           </span>
-          <span className="block h-10 w-px bg-gradient-to-b from-[var(--gold)] to-transparent" />
         </div>
       </section>
 
