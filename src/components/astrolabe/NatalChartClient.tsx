@@ -80,13 +80,14 @@ const SYNTHESIS_PILLARS: {
  */
 export function NatalChartClient() {
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [autoOrbit, setAutoOrbit] = useState(true);
+  const [autoOrbit, setAutoOrbit] = useState(false);
   const [activeStage, setActiveStage] = useState<number>(-1); // -1 hero, 0 console, 1..3 pillars, 4 finale
   const [scrollShift, setScrollShift] = useState(0); // 0 = centered, 1 = docked right
-  const [wheelRotDeg, setWheelRotDeg] = useState(0); // 0 -> +360 (CLOCKWISE / xoay phải!)
+  const [wheelRotDeg, setWheelRotDeg] = useState(0); // 0 -> +360 exact full clockwise revolution!
   const [scrollPct, setScrollPct] = useState(0);
   const [isCompactDesktop, setIsCompactDesktop] = useState(false);
   const [coronaTilt, setCoronaTilt] = useState({ rx: 0, ry: 0 });
+  const manualOverrideRef = useRef(false);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const stageRefs = useRef<(HTMLElement | null)[]>([]);
@@ -99,6 +100,7 @@ export function NatalChartClient() {
   const selectVertex = useCallback(
     (idx: number, pauseAuto = false) => {
       const wrapped = (idx + PROJECTS.length) % PROJECTS.length;
+      manualOverrideRef.current = true;
       setSelectedIndex(wrapped);
       if (pauseAuto) setAutoOrbit(false);
       const proj = PROJECTS[wrapped];
@@ -150,10 +152,19 @@ export function NatalChartClient() {
             : 1 - Math.pow(-2 * rawShift + 2, 3) / 2;
         setScrollShift(easedShift);
 
-        // 12% -> 100% scroll: continuous CLOCKWISE rotation (+0° -> +360° / xoay phải!)
-        const rotProgress = Math.max(0, Math.min(1, (progress - 0.12) / 0.88));
-        const clockwiseDeg = rotProgress * 360;
+        // 0% -> 100% scroll: exact, unbroken FULL 360° CLOCKWISE revolution (`0° -> +360°`)!
+        const clockwiseDeg = progress * 360;
         setWheelRotDeg(clockwiseDeg);
+
+        // When scrolling, step smoothly through all 7 stars across the full 360° revolution
+        // and stay 100% steady whenever the user stops scrolling!
+        const scrollStarIdx = Math.min(
+          PROJECTS.length - 1,
+          Math.floor(progress * PROJECTS.length)
+        );
+        if (!manualOverrideRef.current) {
+          setSelectedIndex(scrollStarIdx);
+        }
 
         // Detect which left-column stage is centered in viewport
         const vhMid = window.innerHeight * 0.5;
@@ -172,22 +183,23 @@ export function NatalChartClient() {
         }
         setActiveStage(nextStage);
 
-        // Sync 3D scrollProgress & active cosmic realm subtly with scrolled pillar
-        let realmZodiac: ZodiacId | undefined;
-        if (nextStage >= 1 && nextStage <= 3) {
-          realmZodiac = SYNTHESIS_PILLARS[nextStage - 1].zodiacId;
-        }
+        // Sync 3D scrollProgress & active cosmic realm smoothly with scroll
+        const activeProj = PROJECTS[scrollStarIdx];
         setAstrolabe({
           cameraMode: "natal",
           scrollProgress: progress,
           targetLongitude: clockwiseDeg,
-          ...(realmZodiac ? { activeZodiac: realmZodiac } : {}),
+          activeZodiac: activeProj.zodiacId,
         });
       });
     };
 
     onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    const onUserScroll = () => {
+      manualOverrideRef.current = false;
+      onScroll();
+    };
+    window.addEventListener("scroll", onUserScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
 
     // GSAP ScrollTrigger kinetic entrance choreography for left-column stages
@@ -254,7 +266,7 @@ export function NatalChartClient() {
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onUserScroll);
       window.removeEventListener("resize", onScroll);
       ctx?.revert();
     };
@@ -460,15 +472,10 @@ export function NatalChartClient() {
                 <circle
                   cx={activeVertex.x}
                   cy={activeVertex.y}
-                  r="24"
+                  r="18"
                   stroke={selectedRealm.metalHex}
-                  strokeWidth="1"
-                  opacity="0.45"
-                  className="animate-ping"
-                  style={{
-                    transformOrigin: `${activeVertex.x}px ${activeVertex.y}px`,
-                    animationDuration: "2.4s",
-                  }}
+                  strokeWidth="1.2"
+                  opacity="0.55"
                 />
 
                 <circle

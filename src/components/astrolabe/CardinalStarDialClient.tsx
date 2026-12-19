@@ -435,20 +435,20 @@ export function CardinalStarDialClient() {
             </div>
 
             {/* Center Engraved Owner Medallion — Crowned with Virgo (Xử Nữ) Celestial Engraving */}
-            <div className="pointer-events-none absolute inset-[14%] flex flex-col items-center justify-center rounded-full bg-[radial-gradient(circle,rgba(4,15,12,0.88)_46%,rgba(4,15,12,0.22)_100%)] px-4 text-center lg:px-6">
+            <div className="pointer-events-none absolute inset-[14%] flex flex-col items-center justify-center rounded-full bg-[radial-gradient(circle,rgba(9,21,32,0.88)_46%,rgba(9,21,32,0.22)_100%)] px-4 text-center lg:px-6">
               {/* Subtle Engraved Virgo Star-Chart Veil behind Portrait */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 overflow-hidden rounded-full opacity-24"
+                className="pointer-events-none absolute inset-0 overflow-hidden rounded-full opacity-22"
               >
                 <Image
                   src="/images/celestial/bai-1-virgo.jpg"
                   alt=""
                   fill
                   sizes="420px"
-                  className="object-cover"
+                  className="object-cover hue-rotate-35 saturate-75"
                 />
-                <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(4,15,12,0.45)_0%,rgba(4,15,12,0.94)_76%)]" />
+                <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(9,21,32,0.45)_0%,rgba(9,21,32,0.94)_76%)]" />
               </div>
 
               {/* Prominent Circular Brass-Framed Portrait Medallion with Monochrome Virgo Crest */}
@@ -469,7 +469,7 @@ export function CardinalStarDialClient() {
                 </div>
                 <span
                   aria-hidden="true"
-                  className="absolute -bottom-2 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap border border-[var(--gold)] bg-[#04110e] px-2 py-0.5 font-coords text-[7.5px] text-[var(--gold)] shadow-[0_0_12px_rgba(0,0,0,0.85)]"
+                  className="absolute -bottom-2 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap border border-[var(--gold)] bg-[#091520] px-2 py-0.5 font-coords text-[7.5px] text-[var(--gold)] shadow-[0_0_12px_rgba(0,0,0,0.85)]"
                 >
                   <ZodiacGlyph sign="virgo" className="h-2.5 w-2.5 shrink-0" />
                   <span>XỬ NỮ</span>

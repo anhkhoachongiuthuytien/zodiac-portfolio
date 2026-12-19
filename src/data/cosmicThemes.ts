@@ -107,21 +107,21 @@ export const COSMIC_THEMES: Record<ZodiacId, CosmicTheme> = {
     nebulaDustHex: "#ecc05d",
   },
 
-  // 6. Xử Nữ (du-an-1) — Jade Lagoon Nebula (Tinh Vân Ngọc Lục Bảo)
+  // 6. Xử Nữ (du-an-1 & Chòm sao bản mệnh) — Soft Pastel Sky Nebula (Tinh Vân Xanh Pastel)
   virgo: {
     id: "virgo",
-    realmNameVi: "Tinh Vân Ngọc Lục Bảo",
-    bgHex: "#04110e",
-    auraCenterCss: "rgba(74, 206, 158, 0.24)",
-    auraEdgeCss: "rgba(16, 84, 64, 0.16)",
-    glassCss: "rgba(7, 25, 20, 0.80)",
-    glassStrongCss: "rgba(5, 19, 15, 0.92)",
-    metalHex: "#6fd9ad",
-    metalLineCss: "rgba(111, 217, 173, 0.28)",
-    metalLineStrongCss: "rgba(111, 217, 173, 0.60)",
-    nebulaBaseHex: "#082920",
-    nebulaMidHex: "#15634d",
-    nebulaDustHex: "#6cd8ab",
+    realmNameVi: "Tinh Vân Xanh Pastel",
+    bgHex: "#091520",
+    auraCenterCss: "rgba(162, 218, 248, 0.28)",
+    auraEdgeCss: "rgba(86, 152, 198, 0.18)",
+    glassCss: "rgba(13, 28, 42, 0.80)",
+    glassStrongCss: "rgba(9, 21, 32, 0.92)",
+    metalHex: "#a8e0fa",
+    metalLineCss: "rgba(168, 224, 250, 0.30)",
+    metalLineStrongCss: "rgba(168, 224, 250, 0.64)",
+    nebulaBaseHex: "#0f2538",
+    nebulaMidHex: "#31678f",
+    nebulaDustHex: "#a8e0fa",
   },
 
   // 7. Thiên Bình (du-an-6) — Ultramarine Cobalt Twilight (Hoàng Hôn Lam Biếc)

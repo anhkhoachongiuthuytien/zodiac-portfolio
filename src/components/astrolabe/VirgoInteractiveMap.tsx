@@ -52,7 +52,7 @@ export function VirgoInteractiveMap() {
       className="relative mt-5 overflow-hidden border"
       style={{
         borderColor: realm.metalLineStrongCss,
-        backgroundColor: "rgba(3, 12, 10, 0.88)",
+        backgroundColor: "rgba(9, 21, 32, 0.88)",
       }}
     >
       {/* Top Virgo Celestial Ephemeris Strip */}
@@ -60,7 +60,7 @@ export function VirgoInteractiveMap() {
         className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5"
         style={{
           borderColor: realm.metalLineCss,
-          backgroundColor: "rgba(7, 25, 20, 0.85)",
+          backgroundColor: "rgba(13, 30, 46, 0.88)",
         }}
       >
         <span
@@ -82,11 +82,11 @@ export function VirgoInteractiveMap() {
           alt="Bản đồ thiên văn chòm sao Xử Nữ (Virgo) của Trịnh Lê Thuỳ Dương"
           fill
           sizes="(max-width: 1024px) 100vw, 680px"
-          className="object-cover opacity-52 transition-transform duration-700"
+          className="object-cover opacity-50 hue-rotate-35 saturate-75 transition-transform duration-700"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_45%_52%,rgba(74,206,158,0.16)_0%,rgba(4,14,11,0.72)_78%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_45%_52%,rgba(168,224,250,0.2)_0%,rgba(9,21,32,0.75)_78%)]"
         />
 
         {/* Crisp Live SVG Virgo Constellation Lines & Stars */}
@@ -173,8 +173,8 @@ export function VirgoInteractiveMap() {
                 <span
                   className={`relative block rounded-full transition-all duration-300 ${
                     isActive
-                      ? "h-2.5 w-2.5 bg-[#fff8dc] shadow-[0_0_16px_#6fd9ad,0_0_8px_#fff8dc]"
-                      : "h-2 w-2 bg-[#c8ffe8] group-hover/star:scale-125"
+                      ? "h-2.5 w-2.5 bg-[#f0faff] shadow-[0_0_16px_#a8e0fa,0_0_8px_#ffffff]"
+                      : "h-2 w-2 bg-[#d6f1ff] group-hover/star:scale-125"
                   }`}
                 />
               </span>
@@ -206,7 +206,7 @@ export function VirgoInteractiveMap() {
         className="relative overflow-hidden border-t px-4 py-3.5 sm:px-5"
         style={{
           borderColor: realm.metalLineCss,
-          backgroundColor: "rgba(5, 19, 15, 0.94)",
+          backgroundColor: "rgba(9, 22, 34, 0.94)",
         }}
       >
         <span
