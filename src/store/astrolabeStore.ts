@@ -34,12 +34,12 @@ interface AstrolabeState {
 
 export const useAstrolabeStore = create<AstrolabeState>((set) => ({
   targetLongitude: 0,
-  activeZodiac: "leo",
+  activeZodiac: "virgo",
   spinVelocity: 0,
   irisProgress: 0,
   cameraMode: "overview",
   scrollProgress: 0,
-  compassReadout: "000.0° · KHỞI NGUYÊN",
+  compassReadout: "000.0° · XỬ NỮ",
 
   setAstrolabe: (payload) =>
     set((state) => ({

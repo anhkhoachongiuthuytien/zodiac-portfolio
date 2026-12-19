@@ -11,6 +11,7 @@ import { useAstrolabeStore } from "@/store/astrolabeStore";
 import { ZodiacGlyph } from "@/components/celestial/ZodiacGlyph";
 import { ConstellationSvg } from "@/components/celestial/ConstellationSvg";
 import { AstrolabeLink } from "./AstrolabeLink";
+import { VirgoInteractiveMap } from "./VirgoInteractiveMap";
 import {
   ApertureMaskReveal,
   ConstellationNodeTitle,
@@ -433,13 +434,28 @@ export function CardinalStarDialClient() {
               })}
             </div>
 
-            {/* Center Engraved Owner Medallion (stays upright & readable at all scroll angles) */}
-            <div className="pointer-events-none absolute inset-[14.5%] flex flex-col items-center justify-center rounded-full bg-[radial-gradient(circle,rgba(5,7,14,0.92)_48%,rgba(5,7,14,0.2)_100%)] px-4 text-center lg:px-6">
-              {/* Prominent Circular Brass-Framed Portrait Medallion */}
-              <div className="relative mb-2.5 h-22 w-22 shrink-0 rounded-full border border-[var(--gold)]/90 p-[3px] shadow-[0_0_32px_var(--gold-line)] lg:mb-3 lg:h-28 lg:w-28">
+            {/* Center Engraved Owner Medallion — Crowned with Virgo (Xử Nữ) Celestial Engraving */}
+            <div className="pointer-events-none absolute inset-[14%] flex flex-col items-center justify-center rounded-full bg-[radial-gradient(circle,rgba(4,15,12,0.88)_46%,rgba(4,15,12,0.22)_100%)] px-4 text-center lg:px-6">
+              {/* Subtle Engraved Virgo Star-Chart Veil behind Portrait */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 overflow-hidden rounded-full opacity-24"
+              >
+                <Image
+                  src="/images/celestial/bai-1-virgo.jpg"
+                  alt=""
+                  fill
+                  sizes="420px"
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(4,15,12,0.45)_0%,rgba(4,15,12,0.94)_76%)]" />
+              </div>
+
+              {/* Prominent Circular Brass-Framed Portrait Medallion with Monochrome Virgo Crest */}
+              <div className="relative z-10 mb-2.5 h-22 w-22 shrink-0 rounded-full border border-[var(--gold)]/90 p-[3px] shadow-[0_0_36px_var(--gold-line)] lg:mb-2.5 lg:h-26 lg:w-26">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-1.5 rounded-full border border-dashed border-[var(--gold)]/40"
+                  className="pointer-events-none absolute -inset-1.5 rounded-full border border-dashed border-[var(--gold)]/45"
                 />
                 <div className="relative h-full w-full overflow-hidden rounded-full">
                   <Image
@@ -451,19 +467,26 @@ export function CardinalStarDialClient() {
                     className="object-cover"
                   />
                 </div>
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-2 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap border border-[var(--gold)] bg-[#04110e] px-2 py-0.5 font-coords text-[7.5px] text-[var(--gold)] shadow-[0_0_12px_rgba(0,0,0,0.85)]"
+                >
+                  <ZodiacGlyph sign="virgo" className="h-2.5 w-2.5 shrink-0" />
+                  <span>XỬ NỮ</span>
+                </span>
               </div>
 
-              <span className="font-coords text-[8px] text-[var(--gold)] lg:text-[9px]">
+              <span className="relative z-10 font-coords mt-1.5 text-[7.5px] text-[var(--gold)] lg:text-[8.5px]">
                 {OWNER_PROFILE.identifier}
               </span>
 
-              <ApertureMaskReveal triggerKey="owner-center" className="mt-1">
-                <h1 className="font-engraved text-[clamp(0.95rem,1.75vw,1.52rem)] font-semibold leading-[1.2] text-[var(--ink-primary)]">
+              <ApertureMaskReveal triggerKey="owner-center" className="relative z-10 mt-0.5">
+                <h1 className="font-engraved text-[clamp(0.95rem,1.68vw,1.46rem)] font-semibold leading-[1.2] text-[var(--ink-primary)]">
                   {OWNER_PROFILE.fullName}
                 </h1>
               </ApertureMaskReveal>
 
-              <p className="font-coords mt-1 inline-flex items-center justify-center gap-1.5 text-[7.5px] text-[var(--ink-muted)] lg:text-[8.5px]">
+              <p className="relative z-10 font-coords mt-0.5 inline-flex items-center justify-center gap-1.5 text-[7px] text-[var(--ink-muted)] lg:text-[8px]">
                 <Image
                   src="/images/logo-ussh.png"
                   alt="USSH"
@@ -474,15 +497,15 @@ export function CardinalStarDialClient() {
                 <span>{OWNER_PROFILE.organization}</span>
               </p>
 
-              <p className="font-display mt-1.5 max-w-[24ch] text-[clamp(0.72rem,0.94vw,0.9rem)] italic leading-[1.38] text-[var(--ink-secondary)]">
+              <p className="relative z-10 font-display mt-1.5 max-w-[24ch] text-[clamp(0.72rem,0.92vw,0.88rem)] italic leading-[1.36] text-[var(--ink-secondary)]">
                 {OWNER_PROFILE.quote}
               </p>
 
-              <div className="mt-2 border-t border-[var(--gold-line)] pt-1.5">
+              <div className="relative z-10 mt-1.5 border-t border-[var(--gold-line)] pt-1.5">
                 <ReticleCoordinateReadout
                   longitude={displayDeg}
                   raDec={activeSign.raDec}
-                  className="text-[7.5px] text-[var(--gold)] lg:text-[8.5px]"
+                  className="text-[7px] text-[var(--gold)] lg:text-[8px]"
                 />
               </div>
             </div>
@@ -726,6 +749,13 @@ export function CardinalStarDialClient() {
                     >
                       {chapter.body}
                     </p>
+
+                    {/* Bespoke Interactive Virgo (Xử Nữ ♍) Celestial Star-Map inside Chapter 01! */}
+                    {chapter.id === "north" && (
+                      <div data-card-line>
+                        <VirgoInteractiveMap />
+                      </div>
+                    )}
 
                     {/* Bottom Constellation Diagram + Live Coordinate Readout */}
                     <div

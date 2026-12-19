@@ -65,24 +65,82 @@ export interface ReflectionContent {
   archiveLabel: string;
 }
 
+export interface VirgoStarTrait {
+  id: string;
+  starName: string;
+  bayerCode: string;
+  magnitude: string;
+  traitTitle: string;
+  traitDesc: string;
+  x: number;
+  y: number;
+}
+
+export const VIRGO_SIGNATURE_STARS: VirgoStarTrait[] = [
+  {
+    id: "spica",
+    starName: "Spica · Giác Tú",
+    bayerCode: "α Virginis",
+    magnitude: "MAG +0.97",
+    traitTitle: "Tinh tế & Chuẩn mực Nhân học",
+    traitDesc:
+      "Ngôi sao sáng nhất chòm Xử Nữ — biểu trưng cho sự tỉ mỉ, nhạy cảm trước từng lát cắt văn hóa, lịch sử và tiếng nói cộng đồng.",
+    x: 24,
+    y: 74,
+  },
+  {
+    id: "porrima",
+    starName: "Porrima · Thái Vi",
+    bayerCode: "γ Virginis",
+    magnitude: "MAG +2.74",
+    traitTitle: "Giao điểm Mộng mơ & Công nghệ",
+    traitDesc:
+      "Hệ sao đôi hài hòa giữa trực giác nghệ thuật và tư duy hệ thống — kết nối tri thức nhân văn cùng sức mạnh sáng tạo của AI.",
+    x: 47,
+    y: 54,
+  },
+  {
+    id: "vindemiatrix",
+    starName: "Vindemiatrix · Cửu Khanh",
+    bayerCode: "ε Virginis",
+    magnitude: "MAG +2.83",
+    traitTitle: "Sáng tạo giàu Bản sắc & Đa dạng",
+    traitDesc:
+      "Nguồn cảm hứng từ âm nhạc, văn hóa queer và những không gian nghệ thuật mang màu sắc riêng, không bị giới hạn trong khuôn mẫu.",
+    x: 65,
+    y: 26,
+  },
+  {
+    id: "zavijava",
+    starName: "Zavijava · Hữu Chấp Pháp",
+    bayerCode: "β Virginis",
+    magnitude: "MAG +3.60",
+    traitTitle: "Kỷ luật Quan sát & Phản biện Độc lập",
+    traitDesc:
+      "Tư duy phân tích sắc bén của Xử Nữ: luôn chọn lọc nguồn tin học thuật, kiểm chứng chéo và làm chủ công cụ AI một cách minh bạch.",
+    x: 82,
+    y: 57,
+  },
+];
+
 export const OWNER_PROFILE: OwnerProfile = {
   fullName: "TRỊNH LÊ THUỲ DƯƠNG",
-  identifier: "MSSV: 25031109 · K70 NHÂN HỌC",
+  identifier: "XỬ NỮ (VIRGO) · MSSV: 25031109 · K70 NHÂN HỌC",
   organization: "ĐH KHOA HỌC XÃ HỘI & NHÂN VĂN · VNU-USSH",
   avatarImage: "/images/avatar.jpg",
-  personalZodiac: "leo",
+  personalZodiac: "virgo",
   quote: "“Một chút mộng mơ, một chút công nghệ, vô vàn cách để sáng tạo.”",
-  editionStamp: "PORTFOLIO CÔNG NGHỆ SỐ & AI · 2026–2027",
+  editionStamp: "CHÒM SAO BẢN MỆNH XỬ NỮ · PORTFOLIO AI 2026",
   cardinals: [
     {
       id: "north",
       compassCode: "N · 000°",
       directionVi: "Phương Bắc",
       angle: 0,
-      zodiacId: "aries",
-      topic: "Giới thiệu & Mục tiêu học tập",
-      heading: "Kết nối Nhân học, văn hóa & trí tuệ nhân tạo",
-      body: "Mình là Trịnh Lê Thuỳ Dương (MSSV 25031109), sinh viên lớp K70 Nhân học tại Trường Đại học Khoa học Xã hội và Nhân văn. Mình muốn hiểu và sử dụng AI một cách linh hoạt trong học tập lẫn sáng tạo — không chỉ tìm kiếm hay tóm tắt thông tin, mà khám phá cách AI hỗ trợ phát triển ý tưởng, kết nối công nghệ với văn hóa, lịch sử và nghệ thuật, đồng thời rèn luyện tư duy phản biện, chọn lọc và kiểm chứng thông tin để giữ vững góc nhìn độc lập.",
+      zodiacId: "virgo",
+      topic: "Chòm sao bản mệnh Xử Nữ · Giới thiệu & Mục tiêu",
+      heading: "Xử Nữ & hành trình kết nối Nhân học với Trí tuệ nhân tạo",
+      body: "Mình là Trịnh Lê Thuỳ Dương (MSSV 25031109), sinh viên lớp K70 Nhân học tại Trường Đại học Khoa học Xã hội và Nhân văn — mang tinh thần quan sát tinh tế và chuẩn mực của cung Xử Nữ. Mình muốn hiểu và sử dụng AI một cách linh hoạt trong học tập lẫn sáng tạo: kết nối công nghệ với văn hóa, lịch sử và nghệ thuật, đồng thời rèn luyện tư duy phản biện, chọn lọc và kiểm chứng thông tin để luôn giữ vững góc nhìn độc lập.",
     },
     {
       id: "east",
