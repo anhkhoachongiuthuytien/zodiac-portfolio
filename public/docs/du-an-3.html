@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viết Prompt Hiệu quả cho các Tác vụ Học tập (Chương 3)</title>
+  <style>
+    :root {
+      --bg: #eef1f5;
+      --paper: #ffffff;
+      --ink: #18202c;
+      --muted: #526072;
+      --accent: #0369a1;
+      --heading: #102a43;
+      --line: #d9e2ec;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.75;
+    }
+    .sheet {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 36px 40px 64px;
+      background: var(--paper);
+      min-height: 100vh;
+      box-shadow: 0 2px 24px rgba(16, 42, 67, 0.08);
+    }
+    @media (max-width: 640px) {
+      .sheet { padding: 24px 18px 48px; }
+    }
+    .doc-header {
+      border-bottom: 2px solid var(--heading);
+      padding-bottom: 16px;
+      margin-bottom: 26px;
+    }
+    .doc-kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.35;
+      color: #0b1929;
+    }
+    h2 {
+      margin: 28px 0 10px;
+      font-size: 17px;
+      color: var(--heading);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 6px;
+    }
+    h3, h3.subhead {
+      margin: 18px 0 8px;
+      font-size: 15px;
+      color: #1f3b5c;
+    }
+    p {
+      margin: 0 0 11px;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    p.bullet {
+      padding-left: 16px;
+      color: var(--ink);
+    }
+    .step-card {
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      background: #fafbfd;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+    }
+    .step-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .tbl-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 18px 0 24px;
+      border: 1px solid #cbd5e1;
+      border-radius: 2px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      line-height: 1.6;
+      background: #ffffff;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      color: var(--heading);
+      font-weight: 700;
+    }
+    td p { margin: 0 0 6px; }
+    td p:last-child { margin-bottom: 0; }
+    figure.doc-fig {
+      margin: 16px 0 22px;
+      padding: 10px;
+      background: #f8fafc;
+      border: 1px solid #d9e2ec;
+      text-align: center;
+    }
+    figure.doc-fig img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    strong { color: #0b1929; }
+  </style>
+</head>
+<body>
+  <article class="sheet">
+    <header class="doc-header">
+      <div class="doc-kicker">AST-03 · BẢO BÌNH (AQUARIUS) · 150.0°</div>
+      <h1>Viết Prompt Hiệu quả cho các Tác vụ Học tập (Chương 3)</h1>
+    </header>
+    <h3 class='subhead'><strong>BÁO CÁO BÀI TẬP 2</strong><strong> – CHƯƠNG 3</strong></h3>
+<h3 class='subhead'><strong>VIẾT PROMPT HIỆU QUẢ CHO CÁC TÁC VỤ HỌC TẬP</strong></h3>
+<p>Học phần: Nhập môn công nghệ số và ứng dụng trí tuệ nhân tạo<br/>Kì 1 năm học 2026–2027 – Nhóm ngành B</p>
+<p>Họ và tên: Trịnh Lê Thuỳ Dương</p>
+<p>Mã sinh viên: 25031109</p>
+<p>Lớp: K70 Nhân Học</p>
+<p>Giảng viên hướng dẫn: Ngô Đức Minh</p>
+<h2>1. MỞ ĐẦU VÀ PHÂN TÍCH TÁC VỤ</h2>
+<p>Mục tiêu của bài tập là đánh giá cách cấu trúc prompt ảnh hưởng đến chất lượng câu trả lời của mô hình ngôn ngữ lớn (LLM). Ba tác vụ được chọn đều gắn với quy trình học tập: tiếp nhận kiến thức, hiểu kiến thức khó và tự kiểm tra mức độ ghi nhớ.</p>
+<div class='tbl-wrap'><table><tr><th><h3 class='subhead'><strong>Tác vụ</strong></h3></th><th><h3 class='subhead'><strong>Mục tiêu học tập</strong></h3></th><th><h3 class='subhead'><strong>Thách thức cần xử lý</strong></h3></th></tr><tr><td><p>Tóm tắt tài liệu</p></td><td><p>Nắm ý chính nhanh, giữ đúng nội dung nguồn.</p></td><td><p>Tránh bỏ sót luận điểm, thêm thông tin ngoài tài liệu hoặc tóm tắt quá dài.</p></td></tr><tr><td><p>Giải thích khái niệm</p></td><td><p>Hiểu bản chất và vận dụng được kiến thức khó.</p></td><td><p>Cân bằng độ chính xác với cách diễn đạt dễ hiểu; cần ví dụ và phân biệt ngộ nhận.</p></td></tr><tr><td><p>Tạo câu hỏi ôn tập</p></td><td><p>Tự kiểm tra và phát hiện phần kiến thức chưa vững.</p></td><td><p>Cần đa dạng mức độ, đáp án chính xác và giải thích để học từ lỗi sai.</p></td></tr></table></div>
+<h2>2. THIẾT KẾ PROMPT VÀ THỬ NGHIỆM</h2>
+<p><em>Chủ đề thống nhất cho cả ba tác vụ: “Hệ điều hành máy tính”. Để so sánh công bằng, nội dung đầu vào được giữ nhất quán. Đoạn tài liệu dùng cho tác vụ tóm tắt: “Hệ điều hành là phần mềm hệ thống quản lý tài nguyên phần cứng, điều phối CPU, bộ nhớ, thiết bị vào/ra và cung cấp dịch vụ cho ứng dụng. Hệ điều hành tạo giao diện để người dùng tương tác với máy tính, quản lý tệp, tiến trình và tài khoản. Windows, macOS và Ubuntu là những hệ điều hành phổ biến. Windows có khả năng tương thích phần mềm rộng; macOS được tối ưu cho máy Mac; Ubuntu là hệ điều hành mã nguồn mở, thường được dùng trong học tập, lập trình và máy chủ.”</em></p>
+<h3>2.1. Tác vụ 1 – Tóm tắt tài liệu</h3>
+<div class='tbl-wrap'><table><tr><th><h3 class='subhead'><strong>Mức</strong></h3></th><th><h3 class='subhead'><strong>Prompt sử dụng</strong></h3></th></tr><tr><td><p>Cơ bản</p></td><td><p>“Hãy tóm tắt đoạn văn về hệ điều hành sau: [dán đoạn văn].”</p></td></tr><tr><td><p>Cải tiến</p></td><td><p>“Bạn là trợ lý học tập. Tóm tắt đoạn văn sau trong 100–120 từ. Trình bày: (1) khái niệm hệ điều hành; (2) các chức năng chính; (3) điểm khác nhau khái quát giữa Windows, macOS và Ubuntu. Chỉ dùng thông tin có trong đoạn, không tự bổ sung. Cuối cùng nêu 3 từ khóa.”</p></td></tr><tr><td><p>Nâng cao</p></td><td><p>“Đóng vai giảng viên nhập môn CNTT. Hãy tóm tắt văn bản nguồn cho sinh viên năm nhất. Quy trình: xác định luận điểm trung tâm → nhóm các ý hỗ trợ → kiểm tra từng ý có căn cứ trong nguồn → viết bản tóm tắt 100–120 từ. Đầu ra gồm: tiêu đề, tóm tắt, 3 từ khóa và mục ‘Thông tin không có trong nguồn’ nếu có câu hỏi chưa thể kết luận. Ví dụ định dạng: Luận điểm chính: ...; Từ khóa: ... . Không suy diễn ngoài văn bản. Văn bản: [dán đoạn văn].”</p></td></tr></table></div>
+<p>Kết quả thử nghiệm tóm lược: Prompt cơ bản tạo được đoạn tóm tắt đúng chủ đề nhưng độ dài và cách tổ chức chưa ổn định. Prompt cải tiến bám sát các ý được yêu cầu, có giới hạn từ và từ khóa. Prompt nâng cao cho kết quả dễ kiểm tra hơn vì yêu cầu xác định luận điểm, kiểm chứng căn cứ và chỉ rõ thông tin nguồn không đề cập. Điểm mạnh nằm ở tiêu chí kiểm soát nội dung, không đơn thuần ở độ dài prompt.</p>
+<h3>2.2. Tác vụ 2 – Giải thích khái niệm phức tạp</h3>
+<div class='tbl-wrap'><table><tr><th><h3 class='subhead'><strong>Mức</strong></h3></th><th><h3 class='subhead'><strong>Prompt sử dụng</strong></h3></th></tr><tr><td><p>Cơ bản</p></td><td><p>“Giải thích bộ nhớ ảo (virtual memory) là gì.”</p></td></tr><tr><td><p>Cải tiến</p></td><td><p>“Giải thích bộ nhớ ảo cho sinh viên chưa học sâu về hệ điều hành. Trình bày theo 4 phần: định nghĩa; cách hoạt động; ví dụ đời thường; ưu điểm và giới hạn. Dùng ngôn ngữ dễ hiểu, giải thích thuật ngữ mới và không vượt quá 250 từ.”</p></td></tr><tr><td><p>Nâng cao</p></td><td><p>“Bạn là giảng viên hệ điều hành, đang dạy sinh viên năm nhất. Hãy giải thích bộ nhớ ảo theo lộ trình: (1) nêu ý tưởng cốt lõi; (2) mô tả vai trò của RAM, bộ nhớ phụ và cơ chế phân trang ở mức khái quát; (3) đưa ví dụ minh họa; (4) nêu một ngộ nhận thường gặp và sửa lại; (5) đặt 1 câu hỏi kiểm tra hiểu biết kèm đáp án. Ví dụ phong cách: ‘Hãy hình dung RAM như mặt bàn làm việc…’. Không đánh đồng bộ nhớ ảo với việc RAM vật lý tăng lên; nếu đơn giản hóa, hãy ghi rõ.”</p></td></tr></table></div>
+<p>Kết quả thử nghiệm tóm lược: Prompt cơ bản thường đưa ra định nghĩa ngắn, có thể chứa thuật ngữ khó với người mới. Prompt cải tiến chia nội dung thành các phần và đặt giới hạn độ dài nên dễ theo dõi. Prompt nâng cao bổ sung vai trò người dạy, trình tự giải thích, ví dụ tương tự, ngộ nhận và câu hỏi kiểm tra. Nhờ vậy, câu trả lời hỗ trợ cả hiểu khái niệm lẫn tự đánh giá.</p>
+<h3>2.3. Tác vụ 3 – Tạo bộ câu hỏi ôn tập</h3>
+<div class='tbl-wrap'><table><tr><th><h3 class='subhead'><strong>Mức</strong></h3></th><th><h3 class='subhead'><strong>Prompt sử dụng</strong></h3></th></tr><tr><td><p>Cơ bản</p></td><td><p>“Tạo câu hỏi ôn tập về hệ điều hành.”</p></td></tr><tr><td><p>Cải tiến</p></td><td><p>“Tạo 8 câu hỏi ôn tập về hệ điều hành cho sinh viên năm nhất: 4 câu trắc nghiệm, 2 câu đúng/sai và 2 câu tự luận ngắn. Bao quát khái niệm, chức năng, quản lý bộ nhớ và ví dụ Windows/macOS/Ubuntu. Đưa đáp án và giải thích ngắn ở cuối.”</p></td></tr><tr><td><p>Nâng cao</p></td><td><p>“Đóng vai giảng viên thiết kế bài kiểm tra nhập môn CNTT. Tạo bộ 8 câu về hệ điều hành cho sinh viên năm nhất, theo ma trận: 3 câu nhận biết, 3 câu thông hiểu, 2 câu vận dụng; gồm 5 trắc nghiệm 4 lựa chọn, 1 đúng/sai có giải thích và 2 câu trả lời ngắn. Mỗi câu chỉ kiểm tra một mục tiêu; phương án nhiễu phải hợp lý, không mơ hồ. Sau câu hỏi, cung cấp đáp án, giải thích vì sao đúng và chỉ ra lỗi hiểu sai phổ biến. Ví dụ câu trắc nghiệm: ‘Chức năng nào thuộc hệ điều hành? A... B... C... D...’. Không lặp câu và không hỏi kiến thức ngoài chủ đề.”</p></td></tr></table></div>
+<p>Kết quả thử nghiệm tóm lược: Prompt cơ bản tạo câu hỏi nhưng thường thiếu cân đối về dạng và độ khó; đáp án có thể không được cung cấp. Prompt cải tiến kiểm soát số lượng, định dạng và nội dung, giúp bộ câu hỏi sử dụng được ngay. Prompt nâng cao có ma trận mức độ nhận thức, tiêu chí chất lượng phương án nhiễu và giải thích đáp án nên hỗ trợ ôn tập sâu hơn, đồng thời giúp người học hiểu nguyên nhân sai.</p>
+<h2>3. BẢNG SO SÁNH HIỆU QUẢ</h2>
+<div class='tbl-wrap'><table><tr><th><h3 class='subhead'><strong>Tác vụ</strong></h3></th><th><h3 class='subhead'><strong>Prompt cơ bản</strong></h3></th><th><h3 class='subhead'><strong>Prompt cải tiến</strong></h3></th><th><h3 class='subhead'><strong>Prompt nâng cao</strong></h3></th></tr><tr><td><p>Tóm tắt</p></td><td><p>Nhanh, đúng chủ đề; đầu ra ít cấu trúc, độ dài không ổn định.</p></td><td><p>Có giới hạn từ, nhóm ý và từ khóa.</p></td><td><p>Có vai trò, quy trình kiểm tra căn cứ và kiểm soát suy diễn.</p></td></tr><tr><td><p>Giải thích</p></td><td><p>Đưa định nghĩa ngắn; có thể khó hiểu.</p></td><td><p>Có cấu trúc, ví dụ và giới hạn độ dài.</p></td><td><p>Có lộ trình sư phạm, ngộ nhận, ví dụ và câu hỏi kiểm tra.</p></td></tr><tr><td><p>Ôn tập</p></td><td><p>Câu hỏi không đồng đều, thiếu đáp án/giải thích.</p></td><td><p>Quy định số lượng, dạng câu và đáp án.</p></td><td><p>Có ma trận độ khó, tiêu chí câu hỏi và phản hồi giải thích.</p></td></tr></table></div>
+<h2>4. PHÂN TÍCH VÌ SAO PROMPT HIỆU QUẢ HƠN</h2>
+<p>Mục tiêu cụ thể làm giảm khoảng trống diễn giải: “tóm tắt” có thể hiểu theo nhiều cách, trong khi giới hạn từ, đối tượng đọc và các ý bắt buộc tạo ra tiêu chuẩn đầu ra rõ ràng.</p>
+<p>Cấu trúc đầu ra giúp giảm công sức biên tập: yêu cầu tiêu đề, các mục, bảng hoặc đáp án khiến nội dung dễ đọc và dễ dùng cho học tập.</p>
+<p>Role prompting định hướng giọng điệu và mức độ chuyên môn. Vai trò “giảng viên cho sinh viên năm nhất” giúp mô hình ưu tiên giải thích nền tảng thay vì dùng thuật ngữ quá chuyên sâu.</p>
+<p>Few-shot prompting minh họa định dạng mong muốn. Ví dụ ngắn giúp mô hình bắt chước cách trình bày; tuy nhiên ví dụ phải chính xác và không quá ràng buộc nội dung.</p>
+<p>Quy trình suy luận được yêu cầu theo các bước kiểm tra giúp mô hình chú ý đến tiêu chí chất lượng. Không cần yêu cầu mô hình tiết lộ suy nghĩ nội bộ; nên yêu cầu kết quả kiểm chứng được như luận điểm, căn cứ, giả định và đáp án.</p>
+<p>Prompt dài không tự động tốt hơn. Chỉ dẫn dư thừa, mâu thuẫn hoặc quá nhiều ràng buộc có thể làm câu trả lời cứng nhắc. Chất lượng phụ thuộc vào độ liên quan và tính nhất quán của chỉ dẫn.</p>
+<h2>5. NGUYÊN TẮC VÀ MẸO VIẾT PROMPT HIỆU QUẢ</h2>
+<div class='tbl-wrap'><table><tr><th><h3 class='subhead'><strong>Nguyên tắc</strong></h3></th><th><h3 class='subhead'><strong>Cách áp dụng</strong></h3></th></tr><tr><td><p>Nêu mục tiêu</p></td><td><p>Bắt đầu bằng động từ rõ: tóm tắt, giải thích, soạn câu hỏi, so sánh.</p></td></tr><tr><td><p>Cung cấp bối cảnh</p></td><td><p>Nêu môn học, trình độ, mục đích và tài liệu nguồn.</p></td></tr><tr><td><p>Chỉ định vai trò phù hợp</p></td><td><p>Chọn vai trò gắn với nhiệm vụ, không dùng vai trò chỉ để trang trí.</p></td></tr><tr><td><p>Quy định đầu ra</p></td><td><p>Nêu độ dài, cấu trúc, ngôn ngữ, số lượng và định dạng.</p></td></tr><tr><td><p>Đặt tiêu chí chất lượng</p></td><td><p>Yêu cầu chính xác, không bịa nguồn, nêu giới hạn và giải thích đáp án.</p></td></tr><tr><td><p>Dùng ví dụ mẫu</p></td><td><p>Đưa 1 ví dụ ngắn khi muốn mô hình theo một định dạng cụ thể.</p></td></tr><tr><td><p>Chia nhiệm vụ phức tạp</p></td><td><p>Tách thành các bước hoặc yêu cầu đầu ra theo từng phần.</p></td></tr><tr><td><p>Kiểm tra và lặp lại</p></td><td><p>Đối chiếu tài liệu gốc, sửa prompt dựa trên lỗi và không mặc định AI luôn đúng.</p></td></tr></table></div>
+<h2>6. KẾT LUẬN</h2>
+<p>Thử nghiệm ba tác vụ cho thấy prompt cải tiến và nâng cao thường tạo đầu ra hữu ích hơn prompt cơ bản vì chúng làm rõ mục tiêu, bối cảnh, cấu trúc và tiêu chí đánh giá. Kỹ thuật role prompting giúp điều chỉnh cách giải thích; ví dụ mẫu giúp định hình định dạng; yêu cầu thực hiện theo các bước kiểm tra giúp tăng khả năng rà soát nội dung. Tuy nhiên, người học vẫn phải kiểm chứng thông tin bằng tài liệu đáng tin cậy, đặc biệt với kiến thức kỹ thuật có thể thay đổi. AI nên được xem là công cụ hỗ trợ học tập, không thay thế tư duy phản biện và trách nhiệm của người học.</p>
+<h2>7. MINH CHỨNG THỬ NGHIỆM</h2>
+<figure class='doc-fig'><img src='/docs/media/du-an-3_01.png' alt='Minh chứng tài liệu' loading='lazy'/></figure>
+<figure class='doc-fig'><img src='/docs/media/du-an-3_02.png' alt='Minh chứng tài liệu' loading='lazy'/></figure>
+<figure class='doc-fig'><img src='/docs/media/du-an-3_03.png' alt='Minh chứng tài liệu' loading='lazy'/></figure>
+<figure class='doc-fig'><img src='/docs/media/du-an-3_04.png' alt='Minh chứng tài liệu' loading='lazy'/></figure>
+<p>Prompt tóm tắt và kết quả phản hồi</p>
+<figure class='doc-fig'><img src='/docs/media/du-an-3_05.png' alt='Minh chứng tài liệu' loading='lazy'/></figure>
+<figure class='doc-fig'><img src='/docs/media/du-an-3_06.png' alt='Minh chứng tài liệu' loading='lazy'/></figure>
+<figure class='doc-fig'><img src='/docs/media/du-an-3_07.png' alt='Minh chứng tài liệu' loading='lazy'/></figure>
+<figure class='doc-fig'><img src='/docs/media/du-an-3_08.png' alt='Minh chứng tài liệu' loading='lazy'/></figure>
+<p>Prompt giải thích bộ nhớ ảo và kết quả phản hồi.</p>
+<figure class='doc-fig'><img src='/docs/media/du-an-3_09.png' alt='Minh chứng tài liệu' loading='lazy'/></figure>
+<figure class='doc-fig'><img src='/docs/media/du-an-3_10.png' alt='Minh chứng tài liệu' loading='lazy'/></figure>
+<figure class='doc-fig'><img src='/docs/media/du-an-3_11.png' alt='Minh chứng tài liệu' loading='lazy'/></figure>
+<figure class='doc-fig'><img src='/docs/media/du-an-3_12.png' alt='Minh chứng tài liệu' loading='lazy'/></figure>
+<p>Prompt tạo câu hỏi ôn tập và kết quả phản hồi.</p>
+<h2>TÀI LIỆU THAM KHẢO</h2>
+<p>[1] OpenAI. Prompt engineering – hướng dẫn viết chỉ dẫn rõ ràng và cung cấp ngữ cảnh. https://platform.openai.com/docs/guides/prompt-engineering</p>
+<p>[2] UNESCO (2023). Guidance for generative AI in education and research. https://unesdoc.unesco.org/ark:/48223/pf0000386693</p>
+<p>[3] Tài liệu học phần Nhập môn công nghệ số và ứng dụng trí tuệ nhân tạo, Kì 1 năm học 2026–2027.</p>
+  </article>
+</body>
+</html>

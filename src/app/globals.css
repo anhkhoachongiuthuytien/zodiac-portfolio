@@ -1,26 +1,154 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* === UNIFIED COSMIC OBSIDIAN PALETTE (ZERO LIGHT-JUMP ACROSS ALL ROUTES) === */
+  --obs-bg: #05070e;
+  --obs-bg-oklch: oklch(0.11 0.02 265);
+  --obs-indigo: oklch(0.145 0.028 255);
+  --obs-glass: oklch(0.13 0.022 260 / 0.78);
+  --obs-glass-strong: oklch(0.12 0.020 262 / 0.90);
+
+  /* Antique Champagne Brass & Lunar Silver */
+  --gold: #d4af6a;
+  --gold-oklch: oklch(0.78 0.10 80);
+  --gold-line: oklch(0.78 0.095 80 / 0.24);
+  --gold-line-strong: oklch(0.78 0.10 80 / 0.52);
+  --silver: oklch(0.88 0.01 250);
+
+  /* High-Contrast Starlight Ivory Ink (WCAG >= 9:1 on Obsidian) */
+  --ink-primary: oklch(0.955 0.01 85);
+  --ink-secondary: oklch(0.84 0.014 250);
+  --ink-muted: oklch(0.74 0.018 252);
+
+  /* Elemental Accents */
+  --elem-fire: oklch(0.79 0.115 68);
+  --elem-earth: oklch(0.76 0.088 156);
+  --elem-air: oklch(0.81 0.078 225);
+  --elem-water: oklch(0.77 0.085 198);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  background-color: var(--obs-bg);
+  color: var(--ink-primary);
+  color-scheme: dark;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 16.5px;
+  line-height: 1.7;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+/* === TYPOGRAPHY & VIETNAMESE DIACRITIC PROTECTION === */
+.font-display {
+  font-family: var(--font-display);
+  line-height: 1.22;
+}
+
+.font-engraved {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.22;
+}
+
+.font-coords {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  font-size: 11px;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.diacritic-pad {
+  padding-block: 0.14em;
+}
+
+/* === SOLAR CORONA HALO FOR `/reflection` === */
+.astrolabe-corona-glow {
+  background:
+    radial-gradient(
+      ellipse 72% 48% at 50% 0%,
+      oklch(0.82 0.115 80 / 0.30) 0%,
+      oklch(0.70 0.095 74 / 0.14) 36%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 38% 20% at 50% 0%,
+      oklch(0.92 0.075 86 / 0.24) 0%,
+      transparent 70%
+    );
+}
+
+/* === SUBTLE GLASS RETICLE & FOCUS === */
+.astrolabe-focus {
+  outline: none;
+}
+.astrolabe-focus:focus-visible {
+  box-shadow: 0 0 0 1px var(--gold-oklch);
+}
+
+/* === KEYFRAMES === */
+@keyframes astrolabe-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.animate-astrolabe-slow {
+  animation: astrolabe-spin 180s linear infinite;
+}
+
+.animate-astrolabe-reverse {
+  animation: astrolabe-spin 240s linear infinite reverse;
+}
+
+@keyframes card-shimmer-sweep {
+  0% {
+    transform: translateX(-130%) skewX(-18deg);
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateX(230%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.animate-card-shimmer {
+  animation: card-shimmer-sweep 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* === CUSTOM SUBTLE SCROLLBAR FOR SPLIT DESK === */
+.obs-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.obs-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.obs-scroll::-webkit-scrollbar-thumb {
+  background: oklch(0.78 0.09 80 / 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-astrolabe-slow,
+  .animate-astrolabe-reverse {
+    animation: none !important;
+  }
 }
