@@ -2,14 +2,15 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { type ZodiacId } from "@/data/zodiac";
+import { withBasePath } from "@/lib/assetPath";
 
 export const LAYER_A_MODEL_PATHS: Partial<Record<ZodiacId, string>> = {
-  leo: "/models/leo-lion.glb",
-  scorpio: "/models/scorpio-scorpion.glb",
-  cancer: "/models/cancer-crab.glb",
-  pisces: "/models/pisces-fish.glb",
-  aries: "/models/aries-ram.glb",
-  taurus: "/models/taurus-bull.glb",
+  leo: withBasePath("/models/leo-lion.glb"),
+  scorpio: withBasePath("/models/scorpio-scorpion.glb"),
+  cancer: withBasePath("/models/cancer-crab.glb"),
+  pisces: withBasePath("/models/pisces-fish.glb"),
+  aries: withBasePath("/models/aries-ram.glb"),
+  taurus: withBasePath("/models/taurus-bull.glb"),
 };
 
 const MODEL_ACCENT_HEX: Record<ZodiacId, string> = {

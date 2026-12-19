@@ -10,6 +10,7 @@ import { ZODIAC_BY_ID, ZODIAC_SIGNS } from "@/data/zodiac";
 import { useAstrolabeStore } from "@/store/astrolabeStore";
 import { ZodiacGlyph } from "@/components/celestial/ZodiacGlyph";
 import { ConstellationSvg } from "@/components/celestial/ConstellationSvg";
+import { withBasePath } from "@/lib/assetPath";
 import { AstrolabeLink } from "./AstrolabeLink";
 import { VirgoInteractiveMap } from "./VirgoInteractiveMap";
 import {
@@ -442,7 +443,7 @@ export function CardinalStarDialClient() {
                 className="pointer-events-none absolute inset-0 overflow-hidden rounded-full opacity-22"
               >
                 <Image
-                  src="/images/celestial/bai-1-virgo.jpg"
+                  src={withBasePath("/images/celestial/bai-1-virgo.jpg")}
                   alt=""
                   fill
                   sizes="420px"
@@ -488,7 +489,7 @@ export function CardinalStarDialClient() {
 
               <p className="relative z-10 font-coords mt-0.5 inline-flex items-center justify-center gap-1.5 text-[7px] text-[var(--ink-muted)] lg:text-[8px]">
                 <Image
-                  src="/images/logo-ussh.png"
+                  src={withBasePath("/images/logo-ussh.png")}
                   alt="USSH"
                   width={15}
                   height={15}

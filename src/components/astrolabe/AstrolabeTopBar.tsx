@@ -7,6 +7,7 @@ import { COSMIC_THEMES } from "@/data/cosmicThemes";
 import { ZODIAC_BY_ID } from "@/data/zodiac";
 import { useAstrolabeStore } from "@/store/astrolabeStore";
 import { ZodiacGlyph } from "@/components/celestial/ZodiacGlyph";
+import { withBasePath } from "@/lib/assetPath";
 import { AstrolabeLink } from "./AstrolabeLink";
 
 const NAV_ITEMS = [
@@ -53,7 +54,7 @@ export function AstrolabeTopBar() {
         >
           <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full border border-[var(--gold)]/75 bg-white/95 p-[1.5px] shadow-[0_0_14px_var(--gold-line)] sm:h-8.5 sm:w-8.5">
             <Image
-              src="/images/logo-ussh.png"
+              src={withBasePath("/images/logo-ussh.png")}
               alt="Logo Trường Đại học Khoa học Xã hội và Nhân văn (VNU-USSH)"
               fill
               priority

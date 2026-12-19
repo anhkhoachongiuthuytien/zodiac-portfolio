@@ -217,23 +217,31 @@ export function AstrolabeCanvas() {
         metalHex: theme.metalHex,
       });
 
-      // Shift 3D Armillary Sphere smoothly LEFT on `/` or RIGHT on `/reflection` in sync with scroll!
-      if (
-        (state.cameraMode === "overview" || state.cameraMode === "natal") &&
-        aspect >= 0.85
-      ) {
+      // Shift 3D Armillary Sphere smoothly LEFT on `/` or RIGHT on `/reflection` (returning to center below 360° track!)
+      if (state.cameraMode === "overview" && aspect >= 0.85) {
         const shiftT = Math.min(1, state.scrollProgress / 0.18);
         const eased =
           shiftT < 0.5
             ? 4 * shiftT * shiftT * shiftT
             : 1 - Math.pow(-2 * shiftT + 2, 3) / 2;
-        const dir = state.cameraMode === "natal" ? 1 : -1;
         armillary.group.position.x = THREE.MathUtils.lerp(
           0,
-          dir * Math.min(2.2, aspect * 1.25),
+          -Math.min(2.2, aspect * 1.25),
           eased
         );
         armillary.group.scale.setScalar(THREE.MathUtils.lerp(1.0, 0.72, eased));
+      } else if (state.cameraMode === "natal" && aspect >= 0.85) {
+        const enterT = Math.min(1, state.scrollProgress / 0.14);
+        const exitT = Math.max(0, Math.min(1, (state.scrollProgress - 0.7) / 0.16));
+        const activeRight = enterT * (1 - exitT);
+        armillary.group.position.x = THREE.MathUtils.lerp(
+          0,
+          Math.min(2.2, aspect * 1.25),
+          activeRight
+        );
+        armillary.group.scale.setScalar(
+          THREE.MathUtils.lerp(1.0, 0.72, activeRight)
+        );
       }
 
       planetarySystem.update({

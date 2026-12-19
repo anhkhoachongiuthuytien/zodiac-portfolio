@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { VIRGO_SIGNATURE_STARS } from "@/data/portfolio";
 import { COSMIC_THEMES } from "@/data/cosmicThemes";
+import { withBasePath } from "@/lib/assetPath";
 import { ZodiacGlyph } from "@/components/celestial/ZodiacGlyph";
 
 // Complete 11-star Virgo backbone connecting our 4 interactive principal stars + 7 minor stars
@@ -78,7 +79,7 @@ export function VirgoInteractiveMap() {
       {/* Interactive Celestial Engraving + Live 4-Star Virgo Map */}
       <div className="relative aspect-[16/9] w-full overflow-hidden">
         <Image
-          src="/images/celestial/bai-1-virgo.jpg"
+          src={withBasePath("/images/celestial/bai-1-virgo.jpg")}
           alt="Bản đồ thiên văn chòm sao Xử Nữ (Virgo) của Trịnh Lê Thuỳ Dương"
           fill
           sizes="(max-width: 1024px) 100vw, 680px"

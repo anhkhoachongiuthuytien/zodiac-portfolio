@@ -8,6 +8,7 @@ import { OWNER_PROFILE, PROJECTS, REFLECTION_CONTENT } from "@/data/portfolio";
 import { COSMIC_THEMES } from "@/data/cosmicThemes";
 import { ZODIAC_BY_ID, ZODIAC_SIGNS, type ZodiacId } from "@/data/zodiac";
 import { useAstrolabeStore } from "@/store/astrolabeStore";
+import { withBasePath } from "@/lib/assetPath";
 import { ZodiacGlyph } from "@/components/celestial/ZodiacGlyph";
 import { ConstellationSvg } from "@/components/celestial/ConstellationSvg";
 import { AstrolabeLink } from "./AstrolabeLink";
@@ -72,25 +73,29 @@ const SYNTHESIS_PILLARS: {
 ];
 
 /**
- * `/reflection` — Bản Đồ Sao Hội Tụ 360° (Center -> RIGHT Shrinking & Clockwise Rotating Scroll):
- * - At scroll = 0: The 7-Star Natal Chart stands GRAND & DEAD-CENTER.
- * - As you scroll down all the way through `/reflection`:
- *   It smoothly shrinks, glides to the RIGHT (`+translateXvw`), and ROTATES CLOCKWISE (`0° -> +360°`)
- *   while the 7-Star Lesson Console, 3 Synthesis Pillars, and Solar Corona Finale scroll up on the LEFT!
+ * `/reflection` — Bản Đồ Sao Hội Tụ 360°:
+ * 1) Hero -> Pinned 360° 7-Star Track:
+ *    - Natal Chart starts GRAND & DEAD-CENTER, glides RIGHT & shrinks smoothly.
+ *    - Left Lesson Console stays PINNED (đứng yên) while Natal Chart rotates clockwise `0° -> +360°`
+ *      through all 7 stars (`AST-01 -> AST-07`).
+ * 2) Below the Pinned 360° Track — Normal Full-Width Layout:
+ *    - Once `360°` finishes and you scroll past the pinned track, the Natal Chart scrolls away cleanly.
+ *    - Full-width 3-column Interactive Synthesis Pillars + Centered 3D Solar Corona Finale!
  */
 export function NatalChartClient() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [autoOrbit, setAutoOrbit] = useState(false);
-  const [activeStage, setActiveStage] = useState<number>(-1); // -1 hero, 0 console, 1..3 pillars, 4 finale
+  const [activePillar, setActivePillar] = useState(1);
   const [scrollShift, setScrollShift] = useState(0); // 0 = centered, 1 = docked right
   const [wheelRotDeg, setWheelRotDeg] = useState(0); // 0 -> +360 exact full clockwise revolution!
-  const [scrollPct, setScrollPct] = useState(0);
+  const [exitOffsetPx, setExitOffsetPx] = useState(0); // scrolls Natal Chart up cleanly after 360° track ends
+  const [exitOpacity, setExitOpacity] = useState(1);
   const [isCompactDesktop, setIsCompactDesktop] = useState(false);
   const [coronaTilt, setCoronaTilt] = useState({ rx: 0, ry: 0 });
-  const manualOverrideRef = useRef(false);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const stageRefs = useRef<(HTMLElement | null)[]>([]);
+  const pinnedTrackRef = useRef<HTMLDivElement | null>(null);
+  const manualOverrideRef = useRef(false);
   const setAstrolabe = useAstrolabeStore((s) => s.setAstrolabe);
 
   const selectedProject = PROJECTS[selectedIndex];
@@ -103,6 +108,21 @@ export function NatalChartClient() {
       manualOverrideRef.current = true;
       setSelectedIndex(wrapped);
       if (pauseAuto) setAutoOrbit(false);
+
+      const trackEl = pinnedTrackRef.current;
+      if (trackEl) {
+        const trackTop = trackEl.getBoundingClientRect().top + window.scrollY;
+        const trackScrollable = Math.max(
+          1,
+          trackEl.offsetHeight - window.innerHeight
+        );
+        const targetRatio = (wrapped + 0.5) / PROJECTS.length;
+        window.scrollTo({
+          top: Math.round(trackTop + targetRatio * trackScrollable),
+          behavior: "smooth",
+        });
+      }
+
       const proj = PROJECTS[wrapped];
       const sign = ZODIAC_BY_ID[proj.zodiacId];
       setAstrolabe({
@@ -116,13 +136,12 @@ export function NatalChartClient() {
     [setAstrolabe]
   );
 
-  // Scroll choreography: Center -> RIGHT shrink + CLOCKWISE (+0° -> +360°) rotation all through `/reflection`
   useEffect(() => {
     setAstrolabe({
       cameraMode: "natal",
       targetLongitude: PROJECTS[0].longitude,
       activeZodiac: PROJECTS[0].zodiacId,
-      compassReadout: "360.0° · HỘI TỤ",
+      compassReadout: "000.0° · HỘI TỤ",
       scrollProgress: 0,
     });
 
@@ -142,54 +161,64 @@ export function NatalChartClient() {
           document.documentElement.scrollHeight - window.innerHeight
         );
         const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-        setScrollPct(progress);
 
-        // 0% -> 18% scroll: smooth cubic glide from CENTER to RIGHT + shrink
-        const rawShift = Math.max(0, Math.min(1, progress / 0.18));
-        const easedShift =
-          rawShift < 0.5
-            ? 4 * rawShift * rawShift * rawShift
-            : 1 - Math.pow(-2 * rawShift + 2, 3) / 2;
+        const trackEl = pinnedTrackRef.current;
+        let easedShift = 0;
+        let trackProgress = 0;
+        let nextExitPx = 0;
+        let nextExitOpacity = 1;
+
+        if (trackEl) {
+          const trackTop = trackEl.getBoundingClientRect().top + window.scrollY;
+          const glideEnd = Math.max(1, trackTop - 80);
+          const rawShift = Math.max(0, Math.min(1, window.scrollY / glideEnd));
+          easedShift =
+            rawShift < 0.5
+              ? 4 * rawShift * rawShift * rawShift
+              : 1 - Math.pow(-2 * rawShift + 2, 3) / 2;
+
+          const trackScrollable = Math.max(
+            1,
+            trackEl.offsetHeight - window.innerHeight
+          );
+          const trackEndY = trackTop + trackScrollable;
+
+          trackProgress = Math.max(
+            0,
+            Math.min(1, (window.scrollY - trackTop) / trackScrollable)
+          );
+
+          // Once user scrolls PAST the pinned 360° track, scroll the Natal Chart up & fade cleanly!
+          if (window.scrollY > trackEndY) {
+            const pastPx = window.scrollY - trackEndY;
+            nextExitPx = -pastPx;
+            nextExitOpacity = Math.max(0, 1 - pastPx / (window.innerHeight * 0.6));
+          }
+        }
+
         setScrollShift(easedShift);
+        setExitOffsetPx(nextExitPx);
+        setExitOpacity(nextExitOpacity);
 
-        // 0% -> 100% scroll: exact, unbroken FULL 360° CLOCKWISE revolution (`0° -> +360°`)!
-        const clockwiseDeg = progress * 360;
+        // Exact FULL 360° CLOCKWISE revolution (`0° -> +360°`) inside the pinned track
+        const clockwiseDeg = trackProgress * 360;
         setWheelRotDeg(clockwiseDeg);
 
-        // When scrolling, step smoothly through all 7 stars across the full 360° revolution
-        // and stay 100% steady whenever the user stops scrolling!
         const scrollStarIdx = Math.min(
           PROJECTS.length - 1,
-          Math.floor(progress * PROJECTS.length)
+          Math.floor(trackProgress * PROJECTS.length)
         );
         if (!manualOverrideRef.current) {
           setSelectedIndex(scrollStarIdx);
         }
 
-        // Detect which left-column stage is centered in viewport
-        const vhMid = window.innerHeight * 0.5;
-        let nextStage = -1;
-        if (progress > 0.1) {
-          let bestDist = Number.POSITIVE_INFINITY;
-          stageRefs.current.forEach((el, idx) => {
-            if (!el) return;
-            const r = el.getBoundingClientRect();
-            const d = Math.abs(r.top + r.height * 0.5 - vhMid);
-            if (d < bestDist) {
-              bestDist = d;
-              nextStage = idx;
-            }
-          });
-        }
-        setActiveStage(nextStage);
-
-        // Sync 3D scrollProgress & active cosmic realm smoothly with scroll
-        const activeProj = PROJECTS[scrollStarIdx];
         setAstrolabe({
           cameraMode: "natal",
           scrollProgress: progress,
           targetLongitude: clockwiseDeg,
-          activeZodiac: activeProj.zodiacId,
+          ...(nextExitOpacity > 0.2
+            ? { activeZodiac: PROJECTS[scrollStarIdx].zodiacId }
+            : {}),
         });
       });
     };
@@ -202,62 +231,49 @@ export function NatalChartClient() {
     window.addEventListener("scroll", onUserScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
 
-    // GSAP ScrollTrigger kinetic entrance choreography for left-column stages
     let ctx: gsap.Context | undefined;
     if (!reduced && rootRef.current) {
       ctx = gsap.context(() => {
         const cards = rootRef.current?.querySelectorAll<HTMLElement>(
           "[data-natal-card]"
         );
-        cards?.forEach((card) => {
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: card,
-              start: "top 86%",
-              once: true,
-            },
-          });
-
-          tl.fromTo(
+        cards?.forEach((card, idx) => {
+          gsap.fromTo(
             card,
-            { opacity: 0, y: 60, rotateX: 8, scale: 0.95 },
+            { opacity: 0, y: 56, rotateX: 8, scale: 0.95 },
             {
               opacity: 1,
               y: 0,
               rotateX: 0,
               scale: 1,
               duration: 0.85,
+              delay: idx * 0.08,
               ease: "power3.out",
               clearProps: "transform",
-            },
-            0
+              scrollTrigger: {
+                trigger: card,
+                start: "top 86%",
+                once: true,
+              },
+            }
           );
 
           const rule = card.querySelector<HTMLElement>("[data-natal-rule]");
           if (rule) {
-            tl.fromTo(
+            gsap.fromTo(
               rule,
               { scaleX: 0, transformOrigin: "left center" },
-              { scaleX: 1, duration: 0.95, ease: "power3.out" },
-              0.12
-            );
-          }
-
-          const lines = card.querySelectorAll<HTMLElement>("[data-natal-line]");
-          if (lines.length) {
-            tl.fromTo(
-              lines,
-              { opacity: 0, y: 20, filter: "blur(5px)" },
               {
-                opacity: 1,
-                y: 0,
-                filter: "blur(0px)",
-                duration: 0.7,
-                stagger: 0.08,
+                scaleX: 1,
+                duration: 0.95,
+                delay: 0.14 + idx * 0.08,
                 ease: "power3.out",
-                clearProps: "transform,filter",
-              },
-              0.18
+                scrollTrigger: {
+                  trigger: card,
+                  start: "top 86%",
+                  once: true,
+                },
+              }
             );
           }
         });
@@ -272,7 +288,7 @@ export function NatalChartClient() {
     };
   }, [setAstrolabe]);
 
-  // Smooth Auto-Orbit Star Tour (steps through the 7 stars while autoOrbit is active)
+  // Optional manual Auto-Orbit toggle
   useEffect(() => {
     if (!autoOrbit) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -305,7 +321,6 @@ export function NatalChartClient() {
 
   const activeVertex = vertices[selectedIndex];
 
-  // Center -> RIGHT glide (+translateXvw) & shrink math (works from 680px side-pane to 1440px+ desktop!)
   const targetRightVw = isCompactDesktop ? 24.5 : 26.2;
   const targetScaleReduction = isCompactDesktop ? 0.34 : 0.28;
   const translateXvw = scrollShift * targetRightVw;
@@ -324,15 +339,21 @@ export function NatalChartClient() {
   return (
     <div ref={rootRef} className="relative w-full">
       {/* =================================================================== */}
-      {/* VIEWPORT-FIXED 7-STAR NATAL CHART (`>= 680px` side-pane & desktop): */}
-      {/* Starts GRAND & DEAD-CENTER -> glides RIGHT & SHRINKS smoothly       */}
-      {/* while ROTATING CLOCKWISE (`0° -> +360°`) all through `/reflection`! */}
+      {/* VIEWPORT-FIXED 7-STAR NATAL CHART (`>= 680px`):                     */}
+      {/* Active ONLY through Hero + Pinned 360° Track — then scrolls up away!*/}
       {/* =================================================================== */}
-      <div className="pointer-events-none fixed inset-x-0 top-15 bottom-0 z-20 hidden items-center justify-center min-[680px]:flex">
+      <div
+        className="pointer-events-none fixed inset-x-0 top-15 bottom-0 z-20 hidden items-center justify-center min-[680px]:flex"
+        style={{
+          opacity: exitOpacity,
+          visibility: exitOpacity <= 0.01 ? "hidden" : "visible",
+        }}
+      >
         <div
-          className="pointer-events-auto relative will-change-transform"
+          className="relative will-change-transform"
           style={{
-            transform: `translate3d(${translateXvw.toFixed(3)}vw, 0, 0) scale(${dialScale.toFixed(4)})`,
+            pointerEvents: exitOpacity > 0.3 ? "auto" : "none",
+            transform: `translate3d(${translateXvw.toFixed(3)}vw, ${exitOffsetPx.toFixed(1)}px, 0) scale(${dialScale.toFixed(4)})`,
           }}
         >
           <div className="relative aspect-square w-[min(68vh,54vw,540px)]">
@@ -346,7 +367,7 @@ export function NatalChartClient() {
               <span className="h-3.5 w-px bg-[var(--gold)]" />
             </div>
 
-            {/* Subtle Connector Ray from Right Natal Chart pointing LEFT toward Active Content */}
+            {/* Subtle Connector Ray from Right Natal Chart pointing LEFT toward Pinned Console */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute top-1/2 right-full z-10 hidden h-px w-[7.5vw] -translate-y-1/2 transition-opacity duration-500 xl:block"
@@ -419,7 +440,6 @@ export function NatalChartClient() {
                   strokeDasharray="2 5"
                 />
 
-                {/* 12 Astrological House Spokes */}
                 {Array.from({ length: 12 }, (_, h) => {
                   const a = ((h * 30 - 90) * Math.PI) / 180;
                   return (
@@ -436,7 +456,6 @@ export function NatalChartClient() {
                   );
                 })}
 
-                {/* Aspect Polygon Connecting the 7 Star Projects */}
                 {ASPECT_PAIRS.map(([a, b], idx) => {
                   const va = vertices[a];
                   const vb = vertices[b];
@@ -458,7 +477,6 @@ export function NatalChartClient() {
                   );
                 })}
 
-                {/* Live Glowing Radial Needle from Center -> Active Star Vertex */}
                 <line
                   x1="260"
                   y1="260"
@@ -495,7 +513,6 @@ export function NatalChartClient() {
                 />
               </svg>
 
-              {/* 7 Interactive Orbiting Constellation Vertices (glyphs counter-rotate to stay upright!) */}
               {PROJECTS.map((proj, idx) => {
                 const sign = ZODIAC_BY_ID[proj.zodiacId];
                 const realm = COSMIC_THEMES[proj.zodiacId];
@@ -532,7 +549,6 @@ export function NatalChartClient() {
               })}
             </div>
 
-            {/* Live Center Badge inside Natal Chart (fades smoothly or stays crisp as subtle center hub) */}
             <div className="pointer-events-none absolute top-1/2 left-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center">
               <span
                 className="font-coords rounded-full border bg-black/70 px-2.5 py-0.5 text-[8.5px] backdrop-blur-sm"
@@ -545,7 +561,6 @@ export function NatalChartClient() {
               </span>
             </div>
 
-            {/* Bottom Controls & Progress Strip under Right-Docked Natal Chart */}
             <div className="absolute -bottom-14 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 whitespace-nowrap">
               <button
                 type="button"
@@ -575,16 +590,16 @@ export function NatalChartClient() {
                 style={{ opacity: scrollShift > 0.65 ? 1 : 0 }}
               >
                 <span className="font-coords text-[9px] text-[var(--gold)]">
-                  HỘI TỤ 360°
+                  XOAY 360°
                 </span>
                 <span className="block h-px w-16 bg-[var(--gold-line)]">
                   <span
                     className="block h-full bg-[var(--gold)] transition-all duration-150"
-                    style={{ width: `${Math.round(scrollPct * 100)}%` }}
+                    style={{ width: `${Math.round((wheelRotDeg / 360) * 100)}%` }}
                   />
                 </span>
                 <span className="font-coords text-[9px] text-[var(--ink-muted)]">
-                  {Math.round(scrollPct * 100)}%
+                  {Math.round(wheelRotDeg)}°
                 </span>
               </div>
             </div>
@@ -607,7 +622,7 @@ export function NatalChartClient() {
           />
         </div>
 
-        {/* Small Phone Fallback (`< 680px`): Shows compact Natal Chart inline */}
+        {/* Small Phone Fallback (`< 680px`) */}
         <div className="my-8 flex flex-col items-center text-center min-[680px]:hidden">
           <h1 className="font-engraved text-3xl font-semibold text-[var(--ink-primary)]">
             Hội tụ{" "}
@@ -672,45 +687,34 @@ export function NatalChartClient() {
           </div>
         </div>
 
-        {/* Bottom Scroll Cue (fades out once Natal Chart begins gliding RIGHT) */}
         <div
           className="flex flex-col items-center gap-2 transition-opacity duration-500"
           style={{ opacity: Math.max(0, 1 - scrollShift * 2.1) }}
         >
           <span className="font-coords text-[10px] text-[var(--gold)]">
-            CUỘN XUỐNG ĐỂ THU NHỎ, DỊCH PHẢI & XOAY BẢN ĐỒ SAO 360°
+            CUỘN XUỐNG ĐỂ THU NHỎ, DỊCH PHẢI & XOAY ĐỦ 360° QUA 07 ĐỈNH SAO
           </span>
           <span className="block h-10 w-px bg-gradient-to-b from-[var(--gold)] to-transparent" />
         </div>
       </section>
 
-      {/* Dedicated Glide Runway (`30vh` on >=680px) so you watch Natal Chart glide CENTER -> RIGHT */}
-      <div aria-hidden="true" className="hidden h-[30vh] min-[680px]:block" />
+      <div aria-hidden="true" className="hidden h-[26vh] min-[680px]:block" />
 
       {/* =================================================================== */}
-      {/* LONG SCROLLING LEFT-COLUMN JOURNEY (ALL OF `/reflection`!)          */}
-      {/* While the 7-Star Natal Chart shrinks, docks RIGHT & rotates 0->+360°*/}
+      {/* SECTION 2: PINNED 360° 7-STAR CONSOLE TRACK (STAYS STILL UNTIL 360°)*/}
       {/* =================================================================== */}
-      <div className="relative z-30 mx-auto max-w-[1400px] px-5 pb-28 sm:px-8 lg:px-10">
-        <div className="space-y-24 min-[680px]:mr-auto min-[680px]:w-[49%] min-[680px]:space-y-0">
-          {/* STAGE 0: INTERACTIVE 7-STAR LESSON CONSOLE */}
-          <div className="flex items-center min-[680px]:min-h-[78vh] min-[680px]:py-10">
-            <section
-              ref={(el) => {
-                stageRefs.current[0] = el;
-              }}
-              data-natal-card
-              className="w-full [perspective:1100px]"
-            >
+      <div className="relative z-30 mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10">
+        <div
+          ref={pinnedTrackRef}
+          className="relative min-[680px]:mr-auto min-[680px]:h-[340vh] min-[680px]:w-[49%]"
+        >
+          <div className="flex items-center min-[680px]:sticky min-[680px]:top-15 min-[680px]:h-[calc(100vh-60px)]">
+            <section className="w-full">
               <div
-                className={`relative overflow-hidden border p-6 backdrop-blur-md transition-all duration-700 sm:p-8 lg:p-9 ${
-                  activeStage === 0 || activeStage === -1
-                    ? "scale-100 opacity-100"
-                    : "min-[680px]:scale-[0.97] min-[680px]:opacity-65"
-                }`}
+                className="relative overflow-hidden border p-6 backdrop-blur-md transition-colors duration-500 sm:p-8 lg:p-9"
                 style={{
                   borderColor: selectedRealm.metalHex,
-                  background: `linear-gradient(150deg, ${selectedRealm.glassStrongCss} 0%, rgba(5,7,14,0.88) 100%)`,
+                  background: `linear-gradient(150deg, ${selectedRealm.glassStrongCss} 0%, rgba(5,7,14,0.90) 100%)`,
                   boxShadow: `0 24px 66px rgba(0,0,0,0.58), 0 0 44px ${selectedRealm.auraCenterCss}`,
                 }}
               >
@@ -723,11 +727,11 @@ export function NatalChartClient() {
                   }}
                 />
                 <span
-                  data-natal-rule
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-0 right-0 left-0 h-[2px]"
+                  className="pointer-events-none absolute top-0 left-0 h-[2.5px] transition-all duration-150"
                   style={{
-                    background: `linear-gradient(90deg, ${selectedRealm.metalHex}, transparent 88%)`,
+                    width: `${Math.max(6, Math.round((wheelRotDeg / 360) * 100))}%`,
+                    background: `linear-gradient(90deg, ${selectedRealm.metalHex}, #ffffff)`,
                   }}
                 />
                 <span
@@ -739,13 +743,17 @@ export function NatalChartClient() {
                   style={{ borderColor: selectedRealm.metalHex }}
                 />
 
-                <span
-                  data-natal-line
-                  className="font-coords text-[10px]"
-                  style={{ color: selectedRealm.metalHex }}
-                >
-                  HỘI TỤ 07 CHÒM SAO DỰ ÁN · ĐỐI CHIẾU BÀI HỌC
-                </span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    className="font-coords text-[10px]"
+                    style={{ color: selectedRealm.metalHex }}
+                  >
+                    HỘI TỤ 07 CHÒM SAO · ĐỈNH 0{selectedIndex + 1} / 07
+                  </span>
+                  <span className="font-coords text-[9.5px] text-[var(--ink-muted)]">
+                    {Math.round(wheelRotDeg).toString().padStart(3, "0")}° / 360°
+                  </span>
+                </div>
 
                 <h1 className="font-engraved mt-2.5 text-[clamp(1.6rem,2.8vw,2.45rem)] font-semibold text-[var(--ink-primary)]">
                   Hội tụ{" "}
@@ -790,7 +798,6 @@ export function NatalChartClient() {
                   {selectedProject.lesson}
                 </p>
 
-                {/* Quick 7-Star Selector Strip */}
                 <div className="mt-6 flex flex-wrap items-center gap-1.5 border-t border-[var(--gold-line)] pt-4">
                   {PROJECTS.map((proj, idx) => {
                     const s = ZODIAC_BY_ID[proj.zodiacId];
@@ -825,6 +832,11 @@ export function NatalChartClient() {
                   >
                     ← Đỉnh sao trước
                   </button>
+                  <span className="font-coords hidden text-[9px] text-[var(--ink-muted)] sm:inline">
+                    {wheelRotDeg >= 355
+                      ? "ĐÃ ĐỦ 360° · CUỘN TIẾP XEM TỔNG KẾT ↓"
+                      : "CUỘN TIẾP ĐỂ XOAY ĐỦ 360° ↓"}
+                  </span>
                   <button
                     type="button"
                     onClick={() => selectVertex(selectedIndex + 1, true)}
@@ -836,76 +848,96 @@ export function NatalChartClient() {
               </div>
             </section>
           </div>
+        </div>
+      </div>
 
-          {/* STAGES 1, 2, 3: 3 SYNTHESIS PILLARS SCROLLING ON THE LEFT */}
+      {/* =================================================================== */}
+      {/* SECTION 3: NORMAL FULL-WIDTH 3-PILLAR INTERACTIVE SYNTHESIS DECK    */}
+      {/* =================================================================== */}
+      <section className="relative z-30 mx-auto max-w-[1380px] px-6 pt-24 pb-20 sm:px-10">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--gold-line)] pb-5">
+          <div>
+            <span className="font-coords text-[10px] text-[var(--gold)]">
+              ĐÚC KẾT HÀNH TRÌNH · 03 TRỤ CỘT TỔNG HỢP
+            </span>
+            <h2 className="font-display mt-2 text-[clamp(1.75rem,3.1vw,2.6rem)] font-semibold text-[var(--ink-primary)]">
+              <KineticWordSweep text="Nhìn lại vòng tròn tri thức & bước chuyển mình" />
+            </h2>
+          </div>
+          <span className="font-coords text-[10px] text-[var(--ink-muted)]">
+            CHỌN HOẶC RÊ CHUỘT VÀO TỪNG TRỤ CỘT ĐỂ CHIẾU SÁNG
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {SYNTHESIS_PILLARS.map((pillar, idx) => {
-            const stageIdx = idx + 1;
             const sign = ZODIAC_BY_ID[pillar.zodiacId];
             const realm = COSMIC_THEMES[pillar.zodiacId];
-            const isFocus = activeStage === stageIdx;
+            const isFocus = activePillar === idx;
 
             return (
-              <div
+              <article
                 key={pillar.code}
-                className="flex items-center min-[680px]:min-h-[76vh] min-[680px]:py-10"
+                data-natal-card
+                onMouseEnter={() => {
+                  setActivePillar(idx);
+                  setAstrolabe({
+                    cameraMode: "natal",
+                    activeZodiac: pillar.zodiacId,
+                    spinVelocity: 0.55,
+                  });
+                }}
+                onClick={() => setActivePillar(idx)}
+                className="group relative cursor-pointer [perspective:1000px]"
               >
-                <article
-                  ref={(el) => {
-                    stageRefs.current[stageIdx] = el;
+                <div
+                  className={`relative flex h-full flex-col justify-between overflow-hidden border p-7 backdrop-blur-md transition-all duration-500 ${
+                    isFocus ? "-translate-y-1.5" : "hover:-translate-y-1"
+                  }`}
+                  style={{
+                    borderColor: isFocus ? realm.metalHex : realm.metalLineCss,
+                    background: `linear-gradient(160deg, ${realm.glassStrongCss} 0%, rgba(5,7,14,0.88) 100%)`,
+                    boxShadow: isFocus
+                      ? `0 24px 64px rgba(0,0,0,0.58), 0 0 42px ${realm.auraCenterCss}`
+                      : "0 12px 32px rgba(0,0,0,0.38)",
                   }}
-                  data-natal-card
-                  className="group relative w-full [perspective:1100px]"
                 >
-                  <div
-                    className={`relative overflow-hidden border p-6 backdrop-blur-md transition-all duration-700 ease-out sm:p-8 lg:p-10 ${
-                      isFocus
-                        ? "scale-100 opacity-100"
-                        : "min-[680px]:scale-[0.965] min-[680px]:opacity-55"
-                    }`}
-                    style={{
-                      borderColor: isFocus ? realm.metalHex : realm.metalLineCss,
-                      background: `linear-gradient(155deg, ${realm.glassStrongCss} 0%, rgba(5,7,14,0.88) 100%)`,
-                      boxShadow: isFocus
-                        ? `0 26px 70px rgba(0,0,0,0.6), 0 0 48px ${realm.auraCenterCss}`
-                        : "0 12px 32px rgba(0,0,0,0.38)",
-                    }}
-                  >
-                    {isFocus && (
-                      <span
-                        key={`pillar-shimmer-${pillar.code}`}
-                        aria-hidden="true"
-                        className="animate-card-shimmer pointer-events-none absolute inset-y-0 left-0 w-1/2"
-                        style={{
-                          background: `linear-gradient(90deg, transparent, ${realm.auraCenterCss}, transparent)`,
-                        }}
-                      />
-                    )}
-
+                  {isFocus && (
                     <span
-                      data-natal-rule
+                      key={`pillar-shimmer-${idx}`}
                       aria-hidden="true"
-                      className="pointer-events-none absolute top-0 right-0 left-0 h-[2px]"
+                      className="animate-card-shimmer pointer-events-none absolute inset-y-0 left-0 w-1/2"
                       style={{
-                        background: `linear-gradient(90deg, ${realm.metalHex}, transparent 88%)`,
+                        background: `linear-gradient(90deg, transparent, ${realm.auraCenterCss}, transparent)`,
                       }}
                     />
+                  )}
 
-                    <span
-                      className={`pointer-events-none absolute top-0 left-0 border-t border-l transition-all duration-500 ${
-                        isFocus ? "h-6 w-6" : "h-3.5 w-3.5"
-                      }`}
-                      style={{ borderColor: realm.metalHex }}
-                    />
-                    <span
-                      className={`pointer-events-none absolute bottom-0 right-0 border-b border-r transition-all duration-500 ${
-                        isFocus ? "h-6 w-6" : "h-3.5 w-3.5"
-                      }`}
-                      style={{ borderColor: realm.metalHex }}
-                    />
+                  <span
+                    data-natal-rule
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 right-0 left-0 h-[2px]"
+                    style={{
+                      background: `linear-gradient(90deg, ${realm.metalHex}, transparent 88%)`,
+                    }}
+                  />
 
+                  <span
+                    className={`pointer-events-none absolute top-0 left-0 border-t border-l transition-all duration-500 ${
+                      isFocus ? "h-5 w-5" : "h-3 w-3"
+                    }`}
+                    style={{ borderColor: realm.metalHex }}
+                  />
+                  <span
+                    className={`pointer-events-none absolute bottom-0 right-0 border-b border-r transition-all duration-500 ${
+                      isFocus ? "h-5 w-5" : "h-3 w-3"
+                    }`}
+                    style={{ borderColor: realm.metalHex }}
+                  />
+
+                  <div>
                     <div
-                      data-natal-line
-                      className="flex flex-wrap items-center justify-between gap-2 border-b pb-4"
+                      className="flex items-center justify-between gap-2 border-b pb-3.5"
                       style={{ borderColor: realm.metalLineCss }}
                     >
                       <span
@@ -914,54 +946,11 @@ export function NatalChartClient() {
                       >
                         {pillar.code}
                       </span>
-                      <span className="font-coords text-[9.5px] text-[var(--ink-muted)]">
-                        {realm.realmNameVi}
-                      </span>
-                    </div>
-
-                    <h2 className="font-display mt-6 text-[clamp(1.6rem,2.7vw,2.35rem)] font-semibold text-[var(--ink-primary)]">
-                      <KineticWordSweep text={pillar.heading} />
-                    </h2>
-
-                    <p
-                      data-natal-line
-                      className="font-coords mt-2 text-[9.5px]"
-                      style={{ color: realm.metalHex }}
-                    >
-                      {pillar.label} · {sign.viName} ({sign.latinName})
-                    </p>
-
-                    <p
-                      data-natal-line
-                      className="mt-5 text-[15px] leading-[1.82] text-[var(--ink-secondary)] lg:text-[16px]"
-                    >
-                      {pillar.body}
-                    </p>
-
-                    <div
-                      data-natal-line
-                      className="mt-7 flex items-center justify-between gap-4 border-t pt-4"
-                      style={{ borderColor: realm.metalLineCss }}
-                    >
-                      <span
-                        className="font-coords text-[9.5px]"
-                        style={{
-                          color: isFocus ? realm.metalHex : "var(--ink-muted)",
-                        }}
-                      >
-                        {isFocus
-                          ? "● TRỤ CỘT ĐANG CHIẾU SÁNG"
-                          : "○ CUỘN ĐỂ ĐỐI CHIẾU"}
-                      </span>
                       <div
-                        className={`h-11 w-11 shrink-0 rounded-full border bg-black/50 p-1.5 transition-transform duration-700 ${
-                          isFocus ? "scale-110 rotate-12" : "scale-95"
+                        className={`h-10 w-10 shrink-0 rounded-full border bg-black/50 p-1.5 transition-transform duration-500 ${
+                          isFocus ? "scale-110 rotate-12" : ""
                         }`}
-                        style={{
-                          borderColor: isFocus
-                            ? realm.metalHex
-                            : realm.metalLineCss,
-                        }}
+                        style={{ borderColor: realm.metalLineCss }}
                       >
                         <ConstellationSvg
                           zodiacId={sign.id}
@@ -970,121 +959,137 @@ export function NatalChartClient() {
                         />
                       </div>
                     </div>
+
+                    <h3 className="font-display mt-5 text-[1.45rem] font-semibold leading-[1.32] text-[var(--ink-primary)]">
+                      <KineticWordSweep text={pillar.heading} />
+                    </h3>
+
+                    <p
+                      className="font-coords mt-1.5 text-[9.5px]"
+                      style={{ color: realm.metalHex }}
+                    >
+                      {pillar.label} · {realm.realmNameVi}
+                    </p>
+
+                    <p className="mt-4 text-[15px] leading-[1.8] text-[var(--ink-secondary)]">
+                      {pillar.body}
+                    </p>
                   </div>
-                </article>
-              </div>
+
+                  <div
+                    className="mt-6 flex items-center justify-between border-t pt-3.5 font-coords text-[9.5px]"
+                    style={{
+                      borderColor: realm.metalLineCss,
+                      color: isFocus ? realm.metalHex : "var(--ink-muted)",
+                    }}
+                  >
+                    <span>
+                      {sign.viName} ({sign.latinName})
+                    </span>
+                    <span>{isFocus ? "● ĐANG CHIẾU SÁNG" : "○ XEM TRỤ CỘT"}</span>
+                  </div>
+                </div>
+              </article>
             );
           })}
+        </div>
+      </section>
 
-          {/* STAGE 4: SOLAR CORONA CONVERGENCE FINALE ON THE LEFT (COMPLETING 360°!) */}
-          <div className="flex items-center min-[680px]:min-h-[82vh] min-[680px]:py-10">
-            <footer
-              ref={(el) => {
-                stageRefs.current[4] = el;
-              }}
-              data-natal-card
-              onMouseMove={handleCoronaMove}
-              onMouseLeave={() => setCoronaTilt({ rx: 0, ry: 0 })}
-              className="astrolabe-corona-glow relative w-full overflow-hidden border border-[var(--gold-line-strong)] bg-[var(--obs-glass-strong)] p-7 backdrop-blur-md sm:p-10 [perspective:1200px]"
-            >
-              {/* Subtle Solar Corona Background Engraving */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-24 transition-transform duration-300 ease-out"
-                style={{
-                  transform: `scale(1.06) rotateX(${coronaTilt.rx * 0.4}deg) rotateY(${coronaTilt.ry * 0.4}deg)`,
-                }}
-              >
-                <Image
-                  src="/images/celestial/reflection-corona.jpg"
-                  alt=""
-                  fill
-                  sizes="720px"
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(5,7,14,0.38)_0%,rgba(5,7,14,0.94)_80%)]" />
-              </div>
+      {/* =================================================================== */}
+      {/* SECTION 4: NORMAL FULL-WIDTH CENTERED 3D SOLAR CORONA FINALE        */}
+      {/* =================================================================== */}
+      <footer
+        onMouseMove={handleCoronaMove}
+        onMouseLeave={() => setCoronaTilt({ rx: 0, ry: 0 })}
+        className="astrolabe-corona-glow relative z-30 mt-6 overflow-hidden border-t border-[var(--gold-line)] px-6 pt-24 pb-28 text-center sm:px-10 [perspective:1200px]"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-24 transition-transform duration-300 ease-out"
+          style={{
+            transform: `scale(1.06) rotateX(${coronaTilt.rx * 0.4}deg) rotateY(${coronaTilt.ry * 0.4}deg)`,
+          }}
+        >
+          <Image
+            src={withBasePath("/images/celestial/reflection-corona.jpg")}
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(5,7,14,0.35)_0%,rgba(5,7,14,0.92)_76%)]" />
+        </div>
 
-              <span
-                data-natal-rule
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 right-0 left-0 h-[2px] bg-gradient-to-r from-[var(--gold)] to-transparent"
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-1/2 h-[540px] w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--gold)]/20"
+        />
+        <div
+          aria-hidden="true"
+          className="animate-astrolabe-slow pointer-events-none absolute top-1/2 left-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[var(--gold)]/30"
+        />
+
+        <div
+          className="relative z-10 mx-auto max-w-3xl transition-transform duration-300 ease-out"
+          style={{
+            transform: `rotateX(${coronaTilt.rx}deg) rotateY(${coronaTilt.ry}deg)`,
+          }}
+        >
+          <div className="mx-auto mb-6 inline-flex items-center gap-3 border border-[var(--gold-line-strong)] bg-black/55 px-4 py-2 backdrop-blur-md">
+            <div className="relative h-9 w-9 overflow-hidden rounded-full border border-[var(--gold)]/85">
+              <Image
+                src={OWNER_PROFILE.avatarImage}
+                alt={OWNER_PROFILE.fullName}
+                fill
+                sizes="40px"
+                className="object-cover"
               />
+            </div>
+            <div className="text-left leading-tight">
+              <span className="font-engraved block text-[12px] font-semibold text-[var(--ink-primary)]">
+                {OWNER_PROFILE.fullName}
+              </span>
+              <span className="font-coords block text-[9px] text-[var(--gold)]">
+                {OWNER_PROFILE.identifier}
+              </span>
+            </div>
+            <div className="relative ml-1 h-8 w-8 overflow-hidden rounded-full border border-[var(--gold-line)] bg-white/95 p-[1px]">
+              <Image
+                src={withBasePath("/images/logo-ussh.png")}
+                alt="VNU-USSH"
+                fill
+                sizes="36px"
+                className="object-contain p-[1px]"
+              />
+            </div>
+          </div>
 
-              <div
-                className="relative z-10 transition-transform duration-300 ease-out"
-                style={{
-                  transform: `rotateX(${coronaTilt.rx}deg) rotateY(${coronaTilt.ry}deg)`,
-                }}
-              >
-                {/* Owner Avatar + Official USSH Seal Badge */}
-                <div
-                  data-natal-line
-                  className="mb-6 inline-flex items-center gap-3 border border-[var(--gold-line-strong)] bg-black/60 px-3.5 py-2 backdrop-blur-md"
-                >
-                  <div className="relative h-10 w-10 overflow-hidden rounded-full border border-[var(--gold)]/85">
-                    <Image
-                      src={OWNER_PROFILE.avatarImage}
-                      alt={OWNER_PROFILE.fullName}
-                      fill
-                      sizes="44px"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="text-left leading-tight">
-                    <span className="font-engraved block text-[12px] font-semibold text-[var(--ink-primary)]">
-                      {OWNER_PROFILE.fullName}
-                    </span>
-                    <span className="font-coords block text-[8.5px] text-[var(--gold)]">
-                      {OWNER_PROFILE.identifier}
-                    </span>
-                  </div>
-                  <div className="relative ml-1 h-8 w-8 overflow-hidden rounded-full border border-[var(--gold-line)] bg-white/95 p-[1px]">
-                    <Image
-                      src="/images/logo-ussh.png"
-                      alt="VNU-USSH"
-                      fill
-                      sizes="36px"
-                      className="object-contain p-[1px]"
-                    />
-                  </div>
-                </div>
+          <span className="font-coords block text-[10.5px] text-[var(--gold)]">
+            SOLAR CORONA · KHÉP VÒNG THIÊN CẦU 360°
+          </span>
 
-                <span
-                  data-natal-line
-                  className="font-coords block text-[10px] text-[var(--gold)]"
-                >
-                  SOLAR CORONA · KHÉP VÒNG THIÊN CẦU 360°
-                </span>
+          <blockquote className="font-display diacritic-pad mt-6 text-[clamp(1.65rem,3.5vw,2.75rem)] italic leading-[1.38] text-[var(--ink-primary)]">
+            <KineticWordSweep text={REFLECTION_CONTENT.closingQuote} />
+          </blockquote>
 
-                <blockquote className="font-display diacritic-pad mt-5 text-[clamp(1.45rem,2.6vw,2.2rem)] italic leading-[1.4] text-[var(--ink-primary)]">
-                  <KineticWordSweep text={REFLECTION_CONTENT.closingQuote} />
-                </blockquote>
-
-                <div
-                  data-natal-line
-                  className="mt-8 flex flex-wrap items-center gap-3.5 border-t border-[var(--gold-line)] pt-6"
-                >
-                  <AstrolabeLink
-                    href="/"
-                    className="astrolabe-focus border border-[var(--gold)] bg-[var(--gold)]/18 px-5 py-2.5 font-coords text-[10.5px] text-[var(--gold)] transition-all duration-300 hover:bg-[var(--gold)] hover:text-[#05070e]"
-                  >
-                    Đưa thiên cầu về 0° · Khởi nguyên
-                  </AstrolabeLink>
-                  <AstrolabeLink
-                    href="/projects"
-                    className="astrolabe-focus font-coords text-[10.5px] text-[var(--ink-primary)] hover:text-[var(--gold)]"
-                  >
-                    <ConstellationNodeTitle accentColor="var(--gold)">
-                      Mở lại Tinh đồ 07 Dự án
-                    </ConstellationNodeTitle>
-                  </AstrolabeLink>
-                </div>
-              </div>
-            </footer>
+          <div className="mt-11 flex flex-wrap items-center justify-center gap-4">
+            <AstrolabeLink
+              href="/"
+              className="astrolabe-focus border border-[var(--gold)] bg-[var(--gold)]/18 px-6 py-3 font-coords text-[11px] text-[var(--gold)] transition-all duration-300 hover:scale-103 hover:bg-[var(--gold)] hover:text-[#05070e]"
+            >
+              Đưa thiên cầu về 0° · Khởi nguyên
+            </AstrolabeLink>
+            <AstrolabeLink
+              href="/projects"
+              className="astrolabe-focus border border-[var(--gold-line-strong)] bg-black/50 px-6 py-3 font-coords text-[11px] text-[var(--ink-primary)] backdrop-blur-md transition-all duration-300 hover:border-[var(--gold)] hover:text-[var(--gold)]"
+            >
+              <ConstellationNodeTitle accentColor="var(--gold)">
+                Mở lại Tinh đồ 07 Dự án
+              </ConstellationNodeTitle>
+            </AstrolabeLink>
           </div>
         </div>
-      </div>
+      </footer>
     </div>
   );
 }
