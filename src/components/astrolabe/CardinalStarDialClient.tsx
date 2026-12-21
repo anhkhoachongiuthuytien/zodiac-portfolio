@@ -13,12 +13,15 @@ import { ConstellationSvg } from "@/components/celestial/ConstellationSvg";
 import { withBasePath } from "@/lib/assetPath";
 import { AstrolabeLink } from "./AstrolabeLink";
 import { VirgoInteractiveMap } from "./VirgoInteractiveMap";
+import { CelestialHoverRevealList } from "./CelestialHoverRevealList";
 import {
   ApertureMaskReveal,
-  ConstellationNodeTitle,
+  CelestialShimmerTitle,
   KineticWordSweep,
+  OrbitalArcUnderline,
   OrbitalCircularText,
   ReticleCoordinateReadout,
+  StarlightScrambleText,
 } from "./AstrolabeTypography";
 
 if (typeof window !== "undefined") {
@@ -626,7 +629,7 @@ export function CardinalStarDialClient() {
 
       {/* =================================================================== */}
       {/* LONG SCROLLING RIGHT-COLUMN CHAPTERS & GATEWAY                      */}
-      {/* (While 4-branch Astrolabe shrinks, docks LEFT & rotates 360°!)      */}
+      {/* 4 COMPLETELY DISTINCT EDITORIAL TEXT ARCHITECTURES!                 */}
       {/* =================================================================== */}
       <div className="relative z-30 mx-auto max-w-[1400px] px-5 pb-32 sm:px-8 lg:px-10">
         <div className="space-y-24 min-[680px]:ml-[49%] min-[680px]:w-[49%] min-[680px]:space-y-0">
@@ -634,11 +637,17 @@ export function CardinalStarDialClient() {
             const sign = ZODIAC_BY_ID[chapter.zodiacId];
             const realm = COSMIC_THEMES[chapter.zodiacId];
             const isCurrent = activeStageIndex === idx;
+            const plateMap: Record<CardinalKey, string> = {
+              north: withBasePath("/images/celestial/bai-1-virgo.jpg"),
+              east: withBasePath("/images/celestial/bai-2-sagittarius.jpg"),
+              south: withBasePath("/images/celestial/bai-5-leo.jpg"),
+              west: withBasePath("/images/celestial/bai-3-aquarius.jpg"),
+            };
 
             return (
               <div
                 key={chapter.id}
-                className="flex items-center min-[680px]:min-h-[76vh] min-[680px]:py-10"
+                className="flex items-center min-[680px]:min-h-[78vh] min-[680px]:py-10"
               >
                 <article
                   ref={(el) => {
@@ -647,243 +656,458 @@ export function CardinalStarDialClient() {
                   data-obs-card
                   className="group relative w-full [perspective:1100px]"
                 >
-                  <div
-                    className={`relative overflow-hidden border p-6 backdrop-blur-md transition-all duration-700 ease-out sm:p-8 lg:p-10 ${
-                      isCurrent
-                        ? "scale-100 opacity-100"
-                        : "min-[680px]:scale-[0.965] min-[680px]:opacity-55"
-                    }`}
-                    style={{
-                      borderColor: isCurrent
-                        ? realm.metalHex
-                        : realm.metalLineCss,
-                      background: `linear-gradient(155deg, ${realm.glassStrongCss} 0%, rgba(5,7,14,0.88) 100%)`,
-                      boxShadow: isCurrent
-                        ? `0 26px 70px rgba(0,0,0,0.6), 0 0 48px ${realm.auraCenterCss}`
-                        : "0 12px 32px rgba(0,0,0,0.38)",
-                    }}
-                  >
-                    {/* Animated Metallic Light Shimmer Sweep whenever this chapter becomes active! */}
-                    {isCurrent && (
+                  {/* --------------------------------------------------------- */}
+                  {/* CHAPTER 01 (NORTH · XỬ NỮ): MANUSCRIPT FOLIO + ARCH PLATE */}
+                  {/* --------------------------------------------------------- */}
+                  {chapter.id === "north" && (
+                    <div
+                      className={`relative overflow-hidden border p-6 backdrop-blur-md transition-all duration-700 ease-out sm:p-8 lg:p-10 ${
+                        isCurrent
+                          ? "scale-100 opacity-100"
+                          : "min-[680px]:scale-[0.965] min-[680px]:opacity-55"
+                      }`}
+                      style={{
+                        borderColor: isCurrent ? realm.metalHex : realm.metalLineCss,
+                        background: `linear-gradient(155deg, ${realm.glassStrongCss} 0%, rgba(5,7,14,0.88) 100%)`,
+                        boxShadow: isCurrent
+                          ? `0 26px 70px rgba(0,0,0,0.6), 0 0 48px ${realm.auraCenterCss}`
+                          : "0 12px 32px rgba(0,0,0,0.38)",
+                      }}
+                    >
+                      {isCurrent && (
+                        <span
+                          key={`shimmer-${chapter.id}`}
+                          aria-hidden="true"
+                          className="animate-card-shimmer pointer-events-none absolute inset-y-0 left-0 w-1/2"
+                          style={{
+                            background: `linear-gradient(90deg, transparent, ${realm.auraCenterCss}, transparent)`,
+                          }}
+                        />
+                      )}
                       <span
-                        key={`shimmer-${chapter.id}`}
+                        data-card-rule
                         aria-hidden="true"
-                        className="animate-card-shimmer pointer-events-none absolute inset-y-0 left-0 w-1/2"
+                        className="pointer-events-none absolute top-0 right-0 left-0 h-[2px]"
                         style={{
-                          background: `linear-gradient(90deg, transparent, ${realm.auraCenterCss}, transparent)`,
+                          background: `linear-gradient(90deg, ${realm.metalHex}, transparent 88%)`,
                         }}
                       />
-                    )}
 
-                    {/* Animated Top Alloy Sweep Rule */}
-                    <span
-                      data-card-rule
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-0 right-0 left-0 h-[2px]"
-                      style={{
-                        background: `linear-gradient(90deg, ${realm.metalHex}, transparent 88%)`,
-                      }}
-                    />
-
-                    {/* Precision Brass Corner Reticle Brackets (expand when active!) */}
-                    <span
-                      className={`pointer-events-none absolute top-0 left-0 border-t border-l transition-all duration-500 ${
-                        isCurrent ? "h-6 w-6" : "h-3.5 w-3.5"
-                      }`}
-                      style={{ borderColor: realm.metalHex }}
-                    />
-                    <span
-                      className={`pointer-events-none absolute top-0 right-0 border-t border-r transition-all duration-500 ${
-                        isCurrent ? "h-6 w-6" : "h-3.5 w-3.5"
-                      }`}
-                      style={{ borderColor: realm.metalHex }}
-                    />
-                    <span
-                      className={`pointer-events-none absolute bottom-0 left-0 border-b border-l transition-all duration-500 ${
-                        isCurrent ? "h-6 w-6" : "h-3.5 w-3.5"
-                      }`}
-                      style={{ borderColor: realm.metalHex }}
-                    />
-                    <span
-                      className={`pointer-events-none absolute bottom-0 right-0 border-b border-r transition-all duration-500 ${
-                        isCurrent ? "h-6 w-6" : "h-3.5 w-3.5"
-                      }`}
-                      style={{ borderColor: realm.metalHex }}
-                    />
-
-                    {/* Chapter Metadata Row */}
-                    <div
-                      data-card-line
-                      className="flex flex-wrap items-center justify-between gap-2 border-b pb-4"
-                      style={{ borderColor: realm.metalLineCss }}
-                    >
+                      {/* Oversized Hollow Outline Watermark */}
                       <span
-                        className="font-coords inline-flex items-center gap-2 text-[10px] lg:text-[10.5px]"
-                        style={{ color: realm.metalHex }}
+                        aria-hidden="true"
+                        className="font-arch text-celestial-outline pointer-events-none absolute top-2 right-5 select-none text-[5.5rem] font-bold leading-none opacity-45"
                       >
-                        <ZodiacGlyph sign={sign.id} className="h-4 w-4" />
-                        0{idx + 1} · {chapter.compassCode} ·{" "}
-                        {chapter.directionVi}
+                        01
                       </span>
-                      <span className="font-coords text-[9.5px] text-[var(--ink-muted)]">
-                        {realm.realmNameVi}
-                      </span>
-                    </div>
 
-                    {/* Kinetic Blur-to-Sharp Word-by-Word 3D Title Sweep */}
-                    <h2 className="font-display mt-6 text-[clamp(1.6rem,2.8vw,2.5rem)] font-semibold text-[var(--ink-primary)]">
-                      <KineticWordSweep text={chapter.heading} />
-                    </h2>
+                      <div
+                        data-card-line
+                        className="flex flex-wrap items-center justify-between gap-2 border-b pb-3.5"
+                        style={{ borderColor: realm.metalLineCss }}
+                      >
+                        <span
+                          className="font-coords inline-flex items-center gap-2 text-[10px]"
+                          style={{ color: realm.metalHex }}
+                        >
+                          <ZodiacGlyph sign={sign.id} className="h-4 w-4" />
+                          <StarlightScrambleText
+                            text={`01 · ${chapter.compassCode} · ${chapter.directionVi}`}
+                          />
+                        </span>
+                        <span className="font-coords text-[9px] text-[var(--ink-muted)]">
+                          {realm.realmNameVi}
+                        </span>
+                      </div>
 
-                    <p
-                      data-card-line
-                      className="font-coords mt-2.5 text-[9.5px] lg:text-[10px]"
-                      style={{ color: realm.metalHex }}
-                    >
-                      {chapter.topic} · {sign.viName} ({sign.latinName})
-                    </p>
+                      {/* Asymmetric Top Split: Title + Arched Virgo Specimen */}
+                      <div className="mt-6 grid grid-cols-1 items-center gap-5 sm:grid-cols-12">
+                        <div className="sm:col-span-8">
+                          <p
+                            data-card-line
+                            className="font-coords text-[9.5px]"
+                            style={{ color: realm.metalHex }}
+                          >
+                            {chapter.topic} · {sign.viName} ({sign.latinName})
+                          </p>
+                          <h2 className="font-display mt-2 text-[clamp(1.65rem,2.7vw,2.35rem)] font-semibold leading-[1.18] text-[var(--ink-primary)]">
+                            <CelestialShimmerTitle accentHex={realm.metalHex}>
+                              {chapter.heading}
+                            </CelestialShimmerTitle>
+                          </h2>
+                        </div>
+                        <div
+                          data-card-line
+                          className="celestial-plate relative mx-auto aspect-[3/4] w-28 overflow-hidden rounded-t-[80px] rounded-b-[6px] border sm:col-span-4 sm:mx-0 sm:ml-auto sm:w-full sm:max-w-[126px]"
+                          style={{ borderColor: realm.metalHex }}
+                        >
+                          <div className="celestial-plate-img relative h-full w-full">
+                            <Image
+                              src={plateMap.north}
+                              alt="Tinh vân Xử Nữ"
+                              fill
+                              sizes="140px"
+                              className="object-cover"
+                            />
+                          </div>
+                        </div>
+                      </div>
 
-                    <p
-                      data-card-line
-                      className="mt-5 text-[15px] leading-[1.8] text-[var(--ink-secondary)] lg:text-[16px]"
-                    >
-                      {chapter.body}
-                    </p>
+                      <p
+                        data-card-line
+                        className="celestial-drop-cap mt-5 text-[15px] leading-[1.82] text-[var(--ink-secondary)] lg:text-[15.5px]"
+                      >
+                        {chapter.body}
+                      </p>
 
-                    {/* Bespoke Interactive Virgo (Xử Nữ ♍) Celestial Star-Map inside Chapter 01! */}
-                    {chapter.id === "north" && (
                       <div data-card-line>
                         <VirgoInteractiveMap />
                       </div>
-                    )}
+                    </div>
+                  )}
 
-                    {/* Bottom Constellation Diagram + Live Coordinate Readout */}
+                  {/* --------------------------------------------------------- */}
+                  {/* CHAPTER 02 (EAST · NHÂN MÃ): FRAMELESS ARCHITECTURAL SPLIT*/}
+                  {/* --------------------------------------------------------- */}
+                  {chapter.id === "east" && (
                     <div
-                      data-card-line
-                      className="mt-7 flex items-center justify-between gap-4 border-t pt-4"
-                      style={{ borderColor: realm.metalLineCss }}
+                      className={`relative border-l-2 py-4 pl-6 transition-all duration-700 ease-out sm:pl-9 ${
+                        isCurrent
+                          ? "scale-100 opacity-100"
+                          : "min-[680px]:scale-[0.97] min-[680px]:opacity-55"
+                      }`}
+                      style={{ borderColor: realm.metalHex }}
                     >
-                      <div className="flex flex-col gap-1">
-                        <span className="font-coords text-[9.5px] text-[var(--ink-muted)]">
-                          {sign.raDec}
-                        </span>
-                        <span
-                          className="font-coords text-[9px] transition-opacity duration-500"
-                          style={{
-                            color: realm.metalHex,
-                            opacity: isCurrent ? 1 : 0.4,
-                          }}
-                        >
-                          {isCurrent
-                            ? "● NHÁNH ĐANG KHÓA TỌA ĐỘ"
-                            : "○ CUỘN ĐỂ KHÓA NHÁNH"}
+                      <div
+                        data-card-line
+                        className="flex items-end justify-between gap-4"
+                      >
+                        <div>
+                          <span
+                            className="font-coords inline-flex items-center gap-2 text-[10px]"
+                            style={{ color: realm.metalHex }}
+                          >
+                            <ZodiacGlyph sign={sign.id} className="h-4 w-4" />
+                            <StarlightScrambleText
+                              text={`02 · ${chapter.compassCode} · ${chapter.directionVi}`}
+                            />
+                          </span>
+                          <span className="font-coords mt-1 block text-[9px] text-[var(--ink-muted)]">
+                            {chapter.topic} · {realm.realmNameVi}
+                          </span>
+                        </div>
+                        <span className="font-arch text-celestial-outline text-[clamp(3.6rem,6vw,5.4rem)] font-bold leading-none">
+                          02
                         </span>
                       </div>
+
                       <div
-                        className={`h-12 w-12 shrink-0 rounded-full border bg-black/50 p-1.5 transition-transform duration-700 ${
-                          isCurrent ? "scale-110 rotate-6" : "scale-95"
-                        }`}
+                        data-card-rule
+                        className="my-5 h-px w-full"
                         style={{
-                          borderColor: isCurrent
-                            ? realm.metalHex
-                            : realm.metalLineCss,
+                          background: `linear-gradient(90deg, ${realm.metalHex}, transparent 90%)`,
                         }}
+                      />
+
+                      <h2 className="font-arch text-[clamp(1.85rem,3.1vw,2.75rem)] font-bold tracking-tight text-[var(--ink-primary)]">
+                        <CelestialShimmerTitle accentHex={realm.metalHex}>
+                          {chapter.heading}
+                        </CelestialShimmerTitle>
+                      </h2>
+
+                      <p
+                        data-card-line
+                        className="mt-5 text-[15.5px] leading-[1.86] text-[var(--ink-secondary)]"
                       >
-                        <ConstellationSvg
-                          zodiacId={sign.id}
-                          strokeColor={realm.metalHex}
-                          starColor="#fff8e8"
-                        />
+                        {chapter.body}
+                      </p>
+
+                      {/* Framed Wide Celestial Specimen Plate */}
+                      <div
+                        data-card-line
+                        className="mt-6 grid grid-cols-1 items-center gap-5 sm:grid-cols-12"
+                      >
+                        <AstrolabeLink
+                          href={`/projects/${PROJECTS[1].slug}`}
+                          className="celestial-plate astrolabe-focus relative block aspect-[16/9] overflow-hidden border sm:col-span-8"
+                          style={{ borderColor: realm.metalLineStrongCss }}
+                        >
+                          <div className="celestial-plate-img relative h-full w-full">
+                            <Image
+                              src={plateMap.east}
+                              alt="Chòm sao Nhân Mã"
+                              fill
+                              sizes="420px"
+                              className="object-cover"
+                            />
+                          </div>
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                          <span
+                            className="font-coords absolute bottom-2.5 left-3 text-[9px]"
+                            style={{ color: realm.metalHex }}
+                          >
+                            AST-02 · {sign.viName.toUpperCase()} · {sign.raDec}
+                          </span>
+                        </AstrolabeLink>
+
+                        <div className="flex flex-col items-start gap-2 sm:col-span-4">
+                          <div
+                            className="h-14 w-14 rounded-full border bg-black/55 p-2"
+                            style={{ borderColor: realm.metalHex }}
+                          >
+                            <ConstellationSvg
+                              zodiacId={sign.id}
+                              strokeColor={realm.metalHex}
+                              starColor="#fff8e8"
+                            />
+                          </div>
+                          <span className="font-coords text-[9px] text-[var(--ink-muted)]">
+                            {sign.raDec}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  )}
+
+                  {/* --------------------------------------------------------- */}
+                  {/* CHAPTER 03 (SOUTH · SƯ TỬ): EDITORIAL MAGAZINE SPREAD     */}
+                  {/* --------------------------------------------------------- */}
+                  {chapter.id === "south" && (
+                    <div
+                      className={`relative border-y py-8 transition-all duration-700 ease-out sm:py-10 ${
+                        isCurrent
+                          ? "scale-100 opacity-100"
+                          : "min-[680px]:scale-[0.97] min-[680px]:opacity-55"
+                      }`}
+                      style={{ borderColor: realm.metalLineStrongCss }}
+                    >
+                      <div
+                        data-card-line
+                        className="flex flex-wrap items-center justify-between gap-2"
+                      >
+                        <span
+                          className="font-coords inline-flex items-center gap-2 text-[10px]"
+                          style={{ color: realm.metalHex }}
+                        >
+                          <ZodiacGlyph sign={sign.id} className="h-4 w-4" />
+                          <StarlightScrambleText
+                            text={`03 · ${chapter.compassCode} · ${chapter.directionVi}`}
+                          />
+                        </span>
+                        <span className="font-coords text-[9.5px] text-[var(--ink-muted)]">
+                          {sign.viName} ({sign.latinName}) · {sign.raDec}
+                        </span>
+                      </div>
+
+                      {/* Giant Italic Cormorant Editorial Title */}
+                      <h2 className="font-editorial mt-4 text-[clamp(2.2rem,3.9vw,3.4rem)] font-medium italic leading-[1.08] text-[var(--ink-primary)]">
+                        <KineticWordSweep text={chapter.heading} />
+                      </h2>
+
+                      <div
+                        data-card-rule
+                        className="my-5 h-[1.5px] w-40"
+                        style={{
+                          background: `linear-gradient(90deg, ${realm.metalHex}, transparent)`,
+                        }}
+                      />
+
+                      <div className="grid grid-cols-1 items-center gap-6 sm:grid-cols-12">
+                        <div data-card-line className="sm:col-span-7">
+                          <span
+                            className="font-coords block text-[9px]"
+                            style={{ color: realm.metalHex }}
+                          >
+                            {chapter.topic}
+                          </span>
+                          <p className="mt-3 text-[15.5px] leading-[1.86] text-[var(--ink-secondary)]">
+                            {chapter.body}
+                          </p>
+                        </div>
+
+                        <div data-card-line className="sm:col-span-5">
+                          <AstrolabeLink
+                            href={`/projects/${PROJECTS[4].slug}`}
+                            className="celestial-plate astrolabe-focus relative block aspect-[4/5] w-full overflow-hidden rounded-t-[110px] rounded-b-[10px] border"
+                            style={{ borderColor: realm.metalHex }}
+                          >
+                            <div className="celestial-plate-img relative h-full w-full">
+                              <Image
+                                src={plateMap.south}
+                                alt="Nhật hoa Sư Tử"
+                                fill
+                                sizes="260px"
+                                className="object-cover"
+                              />
+                            </div>
+                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                            <span
+                              className="font-coords absolute right-3 bottom-3 left-3 flex items-center justify-between text-[8.5px]"
+                              style={{ color: realm.metalHex }}
+                            >
+                              <span>AST-05 · SƯ TỬ</span>
+                              <span>210° →</span>
+                            </span>
+                          </AstrolabeLink>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* --------------------------------------------------------- */}
+                  {/* CHAPTER 04 (WEST · BẢO BÌNH): CELESTIAL BLUEPRINT SHEET   */}
+                  {/* --------------------------------------------------------- */}
+                  {chapter.id === "west" && (
+                    <div
+                      className={`blueprint-grid-bg relative overflow-hidden border p-6 backdrop-blur-md transition-all duration-700 ease-out sm:p-8 lg:p-9 ${
+                        isCurrent
+                          ? "scale-100 opacity-100"
+                          : "min-[680px]:scale-[0.965] min-[680px]:opacity-55"
+                      }`}
+                      style={{
+                        borderColor: isCurrent ? realm.metalHex : realm.metalLineCss,
+                        backgroundColor: "rgba(6, 12, 24, 0.82)",
+                        boxShadow: isCurrent
+                          ? `0 24px 68px rgba(0,0,0,0.62), 0 0 44px ${realm.auraCenterCss}`
+                          : "0 12px 32px rgba(0,0,0,0.38)",
+                      }}
+                    >
+                      <span
+                        data-card-rule
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-0 right-0 left-0 h-[2px]"
+                        style={{
+                          background: `linear-gradient(90deg, ${realm.metalHex}, transparent 88%)`,
+                        }}
+                      />
+                      {/* Blueprint Corner Crosshairs */}
+                      <span
+                        className="pointer-events-none absolute top-0 left-0 h-5 w-5 border-t-2 border-l-2"
+                        style={{ borderColor: realm.metalHex }}
+                      />
+                      <span
+                        className="pointer-events-none absolute right-0 bottom-0 h-5 w-5 border-r-2 border-b-2"
+                        style={{ borderColor: realm.metalHex }}
+                      />
+
+                      <div
+                        data-card-line
+                        className="flex flex-wrap items-center justify-between gap-2 border-b pb-3.5"
+                        style={{ borderColor: realm.metalLineCss }}
+                      >
+                        <span
+                          className="font-coords inline-flex items-center gap-2 text-[10px]"
+                          style={{ color: realm.metalHex }}
+                        >
+                          <ZodiacGlyph sign={sign.id} className="h-4 w-4" />
+                          <StarlightScrambleText
+                            text={`04 · ${chapter.compassCode} · ${chapter.directionVi}`}
+                          />
+                        </span>
+                        <span className="font-coords text-[9px] text-[var(--ink-muted)]">
+                          BLUEPRINT · {sign.raDec}
+                        </span>
+                      </div>
+
+                      <h2 className="font-arch mt-5 text-[clamp(1.65rem,2.7vw,2.4rem)] font-bold tracking-tight text-[var(--ink-primary)]">
+                        <KineticWordSweep text={chapter.heading} />
+                      </h2>
+
+                      <p
+                        data-card-line
+                        className="font-editorial mt-2 text-xl italic"
+                        style={{ color: realm.metalHex }}
+                      >
+                        {chapter.topic} — {realm.realmNameVi}
+                      </p>
+
+                      <p
+                        data-card-line
+                        className="mt-4 text-[15px] leading-[1.82] text-[var(--ink-secondary)]"
+                      >
+                        {chapter.body}
+                      </p>
+
+                      <div
+                        data-card-line
+                        className="mt-6 flex items-center justify-between gap-4 border-t pt-4"
+                        style={{ borderColor: realm.metalLineCss }}
+                      >
+                        <AstrolabeLink
+                          href={`/projects/${PROJECTS[2].slug}`}
+                          className="celestial-plate astrolabe-focus relative block h-16 w-32 shrink-0 overflow-hidden border"
+                          style={{ borderColor: realm.metalLineStrongCss }}
+                        >
+                          <div className="celestial-plate-img relative h-full w-full">
+                            <Image
+                              src={plateMap.west}
+                              alt="Tinh vân Bảo Bình"
+                              fill
+                              sizes="140px"
+                              className="object-cover"
+                            />
+                          </div>
+                        </AstrolabeLink>
+                        <div className="min-w-0 flex-1 text-right">
+                          <span
+                            className="font-coords block text-[9px]"
+                            style={{ color: realm.metalHex }}
+                          >
+                            {isCurrent
+                              ? "● ĐANG KHÓA TỌA ĐỘ PHƯƠNG TÂY"
+                              : "○ CUỘN ĐỂ KHÓA NHÁNH"}
+                          </span>
+                          <span className="font-coords mt-1 block text-[9px] text-[var(--ink-muted)]">
+                            {sign.viName} ({sign.latinName})
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </article>
               </div>
             );
           })}
 
           {/* =============================================================== */}
-          {/* FINAL STAGE: GATEWAY INTO 07 ZODIAC PROJECTS & NATAL CHART      */}
+          {/* FINAL STAGE: CODROPS `ImageRevealHover` 07-CONSTELLATION GATEWAY*/}
           {/* =============================================================== */}
           <div className="flex items-center min-[680px]:min-h-[82vh] min-[680px]:py-10">
             <section
               ref={gatewayRef}
               data-obs-card
-              className={`relative w-full overflow-hidden border border-[var(--gold-line-strong)] bg-[var(--obs-glass-strong)] p-6 backdrop-blur-md transition-all duration-700 sm:p-8 lg:p-10 ${
+              className={`relative w-full transition-all duration-700 ${
                 activeStageIndex === 4
-                  ? "scale-100 opacity-100 shadow-[0_26px_70px_rgba(0,0,0,0.62)]"
+                  ? "scale-100 opacity-100"
                   : "min-[680px]:scale-[0.97] min-[680px]:opacity-75"
               }`}
             >
               <span
-                data-card-rule
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 right-0 left-0 h-[2px] bg-gradient-to-r from-[var(--gold)] to-transparent"
-              />
-
-              <span
                 data-card-line
-                className="font-coords text-[10px] text-[var(--gold)]"
+                className="font-coords block text-[10px] text-[var(--gold)]"
               >
-                CHẶNG TIẾP THEO · 07 CHÒM SAO DỰ ÁN
+                CHẶNG TIẾP THEO · RÊ CHUỘT ĐỂ MỞ TRANH 07 CHÒM SAO
               </span>
 
-              <h2 className="font-display mt-3 text-[clamp(1.7rem,3vw,2.6rem)] font-semibold text-[var(--ink-primary)]">
+              <h2 className="font-editorial mt-2 text-[clamp(2rem,3.4vw,3.1rem)] font-medium italic leading-[1.1] text-[var(--ink-primary)]">
                 <KineticWordSweep text="Khám phá Bánh Xe 07 Dự Án Hoàng Đạo" />
               </h2>
 
               <p
                 data-card-line
-                className="mt-3 text-[15px] leading-[1.75] text-[var(--ink-secondary)]"
+                className="mt-3 text-[15px] leading-[1.78] text-[var(--ink-secondary)]"
               >
-                Mỗi chòm sao mang một vùng khí quyển vũ trụ, hành tinh 3D và hồ
-                sơ tài liệu gốc riêng biệt. Chọn nhanh một dự án hoặc mở toàn bộ
-                Bánh Xe 360°.
+                Mỗi chòm sao mang một vùng khí quyển vũ trụ và hồ sơ tài liệu gốc riêng biệt. Rê chuột qua từng chòm sao để xem bản khắc thiên thể hoặc mở toàn bộ Bánh Xe 360°.
               </p>
 
-              {/* Quick 7-Star Grid inside Gateway */}
-              <div
-                data-card-line
-                className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2"
-              >
-                {PROJECTS.map((proj) => {
-                  const s = ZODIAC_BY_ID[proj.zodiacId];
-                  const r = COSMIC_THEMES[proj.zodiacId];
-                  return (
-                    <AstrolabeLink
-                      key={proj.slug}
-                      href={`/projects/${proj.slug}`}
-                      className="astrolabe-focus group flex items-center justify-between gap-2 border px-3.5 py-2.5 transition-all duration-300 hover:translate-x-1"
-                      style={{
-                        borderColor: r.metalLineCss,
-                        backgroundColor: r.glassCss,
-                      }}
-                    >
-                      <span className="flex items-center gap-2 truncate">
-                        <span style={{ color: r.metalHex }}>
-                          <ZodiacGlyph
-                            sign={s.id}
-                            className="h-3.5 w-3.5 shrink-0"
-                          />
-                        </span>
-                        <span className="font-display truncate text-[14.5px] text-[var(--ink-primary)]">
-                          {proj.title}
-                        </span>
-                      </span>
-                      <span
-                        className="font-coords shrink-0 text-[9.5px] transition-transform duration-300 group-hover:translate-x-0.5"
-                        style={{ color: r.metalHex }}
-                      >
-                        {proj.longitudeLabel} →
-                      </span>
-                    </AstrolabeLink>
-                  );
-                })}
+              {/* Genuine Codrops ImageRevealHover Star Index */}
+              <div data-card-line className="mt-6">
+                <CelestialHoverRevealList projects={PROJECTS} />
               </div>
 
               <div
                 data-card-line
-                className="mt-7 flex flex-wrap items-center gap-4 border-t border-[var(--gold-line)] pt-5"
+                className="mt-7 flex flex-wrap items-center gap-6 pt-2"
               >
                 <AstrolabeLink
                   href="/projects"
@@ -895,9 +1119,9 @@ export function CardinalStarDialClient() {
                   href="/reflection"
                   className="astrolabe-focus font-coords text-[11px] text-[var(--ink-secondary)] hover:text-[var(--gold)]"
                 >
-                  <ConstellationNodeTitle accentColor="var(--gold)">
-                    Xem Bản Đồ Sao Hội Tụ
-                  </ConstellationNodeTitle>
+                  <OrbitalArcUnderline accentColor="var(--gold)">
+                    Xem Bản Đồ Sao Hội Tụ →
+                  </OrbitalArcUnderline>
                 </AstrolabeLink>
               </div>
             </section>

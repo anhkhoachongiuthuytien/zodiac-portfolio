@@ -316,3 +316,108 @@ export function ReticleCoordinateReadout({
     </span>
   );
 }
+
+/* ============================================================================
+ * 6. STARLIGHT EPHEMERIS SCRAMBLE (Astronomical glyph decode on change)
+ * ============================================================================ */
+const STAR_GLYPHS = "0123456789°·αβγδ✦✧";
+
+export function StarlightScrambleText({
+  text,
+  className = "",
+}: {
+  text: string;
+  className?: string;
+}) {
+  const [scrambled, setScrambled] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isReducedMotion()) return;
+    const start = performance.now();
+    const duration = 380;
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const ratio = Math.min(1, (now - start) / duration);
+      if (ratio >= 1) {
+        setScrambled(null);
+        return;
+      }
+      const locked = Math.floor(ratio * text.length);
+      const step = Math.floor((now - start) / 36);
+      let next = "";
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (i < locked || ch === " " || ch === "·" || ch === "—") {
+          next += ch;
+        } else {
+          next += STAR_GLYPHS[(i * 7 + step * 3) % STAR_GLYPHS.length];
+        }
+      }
+      setScrambled(next);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [text]);
+
+  return <span className={`font-coords ${className}`}>{scrambled ?? text}</span>;
+}
+
+/* ============================================================================
+ * 7. CELESTIAL METALLIC SHIMMER HEADING (Space Grotesk / Cormorant shimmer)
+ * ============================================================================ */
+export function CelestialShimmerTitle({
+  children,
+  accentHex = "#d4af6a",
+  className = "",
+}: {
+  children: React.ReactNode;
+  accentHex?: string;
+  className?: string;
+}) {
+  return (
+    <span
+      className={`celestial-shimmer diacritic-pad inline-block ${className}`}
+      style={{ "--shimmer-accent": accentHex } as React.CSSProperties}
+    >
+      {children}
+    </span>
+  );
+}
+
+/* ============================================================================
+ * 8. ORBITAL ARC UNDERLINE (Curved celestial SVG stroke on hover)
+ * ============================================================================ */
+export function OrbitalArcUnderline({
+  children,
+  accentColor = "var(--gold)",
+  className = "",
+}: {
+  children: React.ReactNode;
+  accentColor?: string;
+  className?: string;
+}) {
+  return (
+    <span className={`group/arc relative inline-block pb-1 ${className}`}>
+      <span>{children}</span>
+      <svg
+        viewBox="0 0 180 12"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        className="pointer-events-none absolute right-0 -bottom-0.5 left-0 h-2.5 w-full overflow-visible"
+      >
+        <path
+          d="M 2 9 Q 90 1, 178 9"
+          fill="none"
+          stroke={accentColor}
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeDasharray="195"
+          className="[stroke-dashoffset:195] transition-[stroke-dashoffset] duration-500 ease-out group-hover/arc:[stroke-dashoffset:0]"
+        />
+      </svg>
+    </span>
+  );
+}

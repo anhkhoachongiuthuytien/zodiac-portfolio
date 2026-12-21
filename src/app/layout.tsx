@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import {
+  Cormorant_Garamond,
   Playfair_Display,
   Plus_Jakarta_Sans,
+  Space_Grotesk,
   Space_Mono,
 } from "next/font/google";
 import { AstrolabeShell } from "@/components/astrolabe/AstrolabeShell";
@@ -12,6 +14,21 @@ const playfairDisplay = Playfair_Display({
   subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
+  display: "swap",
+});
+
+const cormorantGaramond = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -43,7 +60,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${playfairDisplay.variable} ${plusJakartaSans.variable} ${spaceMono.variable}`}
+      className={`${playfairDisplay.variable} ${cormorantGaramond.variable} ${spaceGrotesk.variable} ${plusJakartaSans.variable} ${spaceMono.variable}`}
     >
       <body>
         <AstrolabeShell>{children}</AstrolabeShell>

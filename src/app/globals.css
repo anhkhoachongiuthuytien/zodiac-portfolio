@@ -29,6 +29,8 @@
 
 @theme inline {
   --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-editorial: var(--font-cormorant), Georgia, serif;
+  --font-arch: var(--font-space-grotesk), system-ui, sans-serif;
   --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, monospace;
 }
@@ -53,6 +55,87 @@ body {
 .font-display {
   font-family: var(--font-display);
   line-height: 1.22;
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+  line-height: 1.18;
+}
+
+.font-arch {
+  font-family: var(--font-arch);
+  line-height: 1.14;
+}
+
+/* Hollow celestial outline numerals & architectural display watermarks */
+.text-celestial-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.15px rgba(212, 175, 106, 0.36);
+}
+
+/* Editorial Drop-Cap for Virgo Manuscript Chapter */
+.celestial-drop-cap::first-letter {
+  font-family: var(--font-editorial);
+  float: left;
+  font-size: 3.4rem;
+  line-height: 0.82;
+  padding-right: 0.5rem;
+  padding-top: 0.2rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+/* Luminous starlight metallic shimmer sweep across display headings */
+@keyframes starlightSweep {
+  0% {
+    background-position: 200% 50%;
+  }
+  100% {
+    background-position: -100% 50%;
+  }
+}
+
+.celestial-shimmer {
+  background-image: linear-gradient(
+    108deg,
+    #f6f2e9 0%,
+    #f6f2e9 34%,
+    var(--shimmer-accent, #98e0c9) 50%,
+    #f6f2e9 66%,
+    #f6f2e9 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: starlightSweep 6.4s ease-in-out infinite;
+}
+
+/* Codrops ColumnScroll elastic plate squeeze & counter-zoom */
+.celestial-plate {
+  transition: transform 0.9s cubic-bezier(0.19, 1, 0.22, 1);
+  will-change: transform;
+}
+
+.celestial-plate:hover {
+  transform: scaleX(0.96) scaleY(0.97);
+}
+
+.celestial-plate-img {
+  transition: transform 1.1s cubic-bezier(0.19, 1, 0.22, 1);
+  will-change: transform;
+}
+
+.celestial-plate:hover .celestial-plate-img {
+  transform: scale(1.15);
+}
+
+/* Blueprint subtle coordinate grid for Chapter 04 West */
+.blueprint-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(130, 198, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(130, 198, 255, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 .font-engraved {

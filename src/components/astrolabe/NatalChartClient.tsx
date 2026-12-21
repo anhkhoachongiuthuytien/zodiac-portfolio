@@ -14,10 +14,13 @@ import { ConstellationSvg } from "@/components/celestial/ConstellationSvg";
 import { AstrolabeLink } from "./AstrolabeLink";
 import {
   ApertureMaskReveal,
+  CelestialShimmerTitle,
   ConstellationNodeTitle,
   KineticWordSweep,
+  OrbitalArcUnderline,
   OrbitalCircularText,
   ReticleCoordinateReadout,
+  StarlightScrambleText,
 } from "./AstrolabeTypography";
 
 if (typeof window !== "undefined") {
@@ -774,27 +777,58 @@ export function NatalChartClient() {
                     style={{ color: selectedRealm.metalHex }}
                   >
                     <ZodiacGlyph sign={selectedSign.id} className="h-3.5 w-3.5" />
-                    {selectedProject.code} · {selectedSign.viName} ·{" "}
-                    {selectedProject.longitudeLabel}
+                    <StarlightScrambleText
+                      text={`${selectedProject.code} · ${selectedSign.viName} · ${selectedProject.longitudeLabel}`}
+                    />
                   </span>
                   <AstrolabeLink
                     href={`/projects/${selectedProject.slug}`}
                     className="astrolabe-focus font-coords text-[10px] transition-colors hover:text-[var(--ink-primary)]"
                     style={{ color: selectedRealm.metalHex }}
                   >
-                    Mở hồ sơ gốc →
+                    <OrbitalArcUnderline accentColor={selectedRealm.metalHex}>
+                      Mở hồ sơ gốc →
+                    </OrbitalArcUnderline>
                   </AstrolabeLink>
                 </div>
 
+                {/* Live Shutter-Reveal Celestial Specimen Preview Strip */}
+                <ApertureMaskReveal
+                  triggerKey={`plate-${selectedProject.slug}`}
+                  className="mt-4"
+                >
+                  <div
+                    className="celestial-plate relative h-28 w-full overflow-hidden border"
+                    style={{ borderColor: selectedRealm.metalLineStrongCss }}
+                  >
+                    <div className="celestial-plate-img relative h-full w-full">
+                      <Image
+                        src={selectedProject.plateImage}
+                        alt={selectedProject.plateAlt}
+                        fill
+                        sizes="460px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/75 via-transparent to-black/50" />
+                    <span
+                      className="font-coords absolute bottom-2 left-3 text-[8.5px]"
+                      style={{ color: selectedRealm.metalHex }}
+                    >
+                      {selectedRealm.realmNameVi} · {selectedSign.raDec}
+                    </span>
+                  </div>
+                </ApertureMaskReveal>
+
                 <ApertureMaskReveal triggerKey={`lesson-${selectedProject.slug}`}>
-                  <h2 className="font-display mt-5 text-[clamp(1.35rem,2.2vw,1.85rem)] font-semibold leading-[1.32] text-[var(--ink-primary)]">
-                    <ConstellationNodeTitle accentColor={selectedRealm.metalHex}>
+                  <h2 className="font-editorial mt-4 text-[clamp(1.5rem,2.4vw,2.05rem)] font-medium italic leading-[1.24] text-[var(--ink-primary)]">
+                    <CelestialShimmerTitle accentHex={selectedRealm.metalHex}>
                       {selectedProject.title}
-                    </ConstellationNodeTitle>
+                    </CelestialShimmerTitle>
                   </h2>
                 </ApertureMaskReveal>
 
-                <p className="mt-3 text-[15px] leading-[1.78] text-[var(--ink-secondary)]">
+                <p className="mt-2.5 text-[14.5px] leading-[1.78] text-[var(--ink-secondary)]">
                   {selectedProject.lesson}
                 </p>
 
@@ -852,28 +886,35 @@ export function NatalChartClient() {
       </div>
 
       {/* =================================================================== */}
-      {/* SECTION 3: NORMAL FULL-WIDTH 3-PILLAR INTERACTIVE SYNTHESIS DECK    */}
+      {/* SECTION 3: 3 DISTINCT FRAMELESS EDITORIAL SYNTHESIS CHAPTERS        */}
+      {/* (Zero repetitive identical boxes — each pillar has its own voice!)  */}
       {/* =================================================================== */}
       <section className="relative z-30 mx-auto max-w-[1380px] px-6 pt-24 pb-20 sm:px-10">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--gold-line)] pb-5">
+        <div className="mb-12 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--gold-line)] pb-5">
           <div>
             <span className="font-coords text-[10px] text-[var(--gold)]">
               ĐÚC KẾT HÀNH TRÌNH · 03 TRỤ CỘT TỔNG HỢP
             </span>
-            <h2 className="font-display mt-2 text-[clamp(1.75rem,3.1vw,2.6rem)] font-semibold text-[var(--ink-primary)]">
+            <h2 className="font-editorial mt-2 text-[clamp(2rem,3.5vw,3.1rem)] font-medium italic text-[var(--ink-primary)]">
               <KineticWordSweep text="Nhìn lại vòng tròn tri thức & bước chuyển mình" />
             </h2>
           </div>
           <span className="font-coords text-[10px] text-[var(--ink-muted)]">
-            CHỌN HOẶC RÊ CHUỘT VÀO TỪNG TRỤ CỘT ĐỂ CHIẾU SÁNG
+            RÊ CHUỘT VÀO TỪNG CHƯƠNG ĐỂ CHIẾU SÁNG CHÒM SAO
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-9">
           {SYNTHESIS_PILLARS.map((pillar, idx) => {
             const sign = ZODIAC_BY_ID[pillar.zodiacId];
             const realm = COSMIC_THEMES[pillar.zodiacId];
             const isFocus = activePillar === idx;
+            const pillarPlate =
+              idx === 0
+                ? withBasePath("/images/celestial/bai-1-virgo.jpg")
+                : idx === 1
+                  ? withBasePath("/images/celestial/bai-5-leo.jpg")
+                  : withBasePath("/images/celestial/reflection-corona.jpg");
 
             return (
               <article
@@ -888,105 +929,114 @@ export function NatalChartClient() {
                   });
                 }}
                 onClick={() => setActivePillar(idx)}
-                className="group relative cursor-pointer [perspective:1000px]"
+                className={`group relative flex cursor-pointer flex-col justify-between border-t pt-7 transition-all duration-500 ${
+                  isFocus ? "opacity-100" : "opacity-80 hover:opacity-100"
+                }`}
+                style={{
+                  borderColor: isFocus ? realm.metalHex : realm.metalLineCss,
+                }}
               >
-                <div
-                  className={`relative flex h-full flex-col justify-between overflow-hidden border p-7 backdrop-blur-md transition-all duration-500 ${
-                    isFocus ? "-translate-y-1.5" : "hover:-translate-y-1"
-                  }`}
+                <span
+                  data-natal-rule
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 left-0 h-[2px] w-full"
                   style={{
-                    borderColor: isFocus ? realm.metalHex : realm.metalLineCss,
-                    background: `linear-gradient(160deg, ${realm.glassStrongCss} 0%, rgba(5,7,14,0.88) 100%)`,
-                    boxShadow: isFocus
-                      ? `0 24px 64px rgba(0,0,0,0.58), 0 0 42px ${realm.auraCenterCss}`
-                      : "0 12px 32px rgba(0,0,0,0.38)",
+                    background: `linear-gradient(90deg, ${realm.metalHex}, transparent 85%)`,
                   }}
-                >
-                  {isFocus && (
-                    <span
-                      key={`pillar-shimmer-${idx}`}
-                      aria-hidden="true"
-                      className="animate-card-shimmer pointer-events-none absolute inset-y-0 left-0 w-1/2"
-                      style={{
-                        background: `linear-gradient(90deg, transparent, ${realm.auraCenterCss}, transparent)`,
-                      }}
-                    />
-                  )}
+                />
 
-                  <span
-                    data-natal-rule
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-0 right-0 left-0 h-[2px]"
-                    style={{
-                      background: `linear-gradient(90deg, ${realm.metalHex}, transparent 88%)`,
-                    }}
-                  />
-
-                  <span
-                    className={`pointer-events-none absolute top-0 left-0 border-t border-l transition-all duration-500 ${
-                      isFocus ? "h-5 w-5" : "h-3 w-3"
-                    }`}
-                    style={{ borderColor: realm.metalHex }}
-                  />
-                  <span
-                    className={`pointer-events-none absolute bottom-0 right-0 border-b border-r transition-all duration-500 ${
-                      isFocus ? "h-5 w-5" : "h-3 w-3"
-                    }`}
-                    style={{ borderColor: realm.metalHex }}
-                  />
-
-                  <div>
-                    <div
-                      className="flex items-center justify-between gap-2 border-b pb-3.5"
-                      style={{ borderColor: realm.metalLineCss }}
-                    >
+                <div>
+                  <div className="flex items-end justify-between gap-2">
+                    <div>
                       <span
-                        className="font-coords text-[10px]"
+                        className="font-coords block text-[9.5px]"
                         style={{ color: realm.metalHex }}
                       >
                         {pillar.code}
                       </span>
-                      <div
-                        className={`h-10 w-10 shrink-0 rounded-full border bg-black/50 p-1.5 transition-transform duration-500 ${
-                          isFocus ? "scale-110 rotate-12" : ""
-                        }`}
-                        style={{ borderColor: realm.metalLineCss }}
-                      >
-                        <ConstellationSvg
-                          zodiacId={sign.id}
-                          strokeColor={realm.metalHex}
-                          starColor="#fff8e8"
-                        />
-                      </div>
+                      <span className="font-coords mt-0.5 block text-[9px] text-[var(--ink-muted)]">
+                        {pillar.label} · {sign.viName}
+                      </span>
                     </div>
-
-                    <h3 className="font-display mt-5 text-[1.45rem] font-semibold leading-[1.32] text-[var(--ink-primary)]">
-                      <KineticWordSweep text={pillar.heading} />
-                    </h3>
-
-                    <p
-                      className="font-coords mt-1.5 text-[9.5px]"
-                      style={{ color: realm.metalHex }}
-                    >
-                      {pillar.label} · {realm.realmNameVi}
-                    </p>
-
-                    <p className="mt-4 text-[15px] leading-[1.8] text-[var(--ink-secondary)]">
-                      {pillar.body}
-                    </p>
+                    <span className="font-arch text-celestial-outline text-4xl font-bold leading-none">
+                      0{idx + 1}
+                    </span>
                   </div>
 
+                  {/* Varied Photographic Aperture per Pillar */}
                   <div
-                    className="mt-6 flex items-center justify-between border-t pt-3.5 font-coords text-[9.5px]"
+                    className={`celestial-plate relative mt-5 w-full overflow-hidden border ${
+                      idx === 1
+                        ? "aspect-[16/9] rounded-t-[80px] rounded-b-[8px]"
+                        : "aspect-[16/9]"
+                    }`}
                     style={{
-                      borderColor: realm.metalLineCss,
-                      color: isFocus ? realm.metalHex : "var(--ink-muted)",
+                      borderColor: isFocus ? realm.metalHex : realm.metalLineCss,
                     }}
                   >
-                    <span>
-                      {sign.viName} ({sign.latinName})
-                    </span>
-                    <span>{isFocus ? "● ĐANG CHIẾU SÁNG" : "○ XEM TRỤ CỘT"}</span>
+                    <div className="celestial-plate-img relative h-full w-full">
+                      <Image
+                        src={pillarPlate}
+                        alt={pillar.heading}
+                        fill
+                        sizes="(max-width: 1024px) 92vw, 420px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05070e]/82 via-transparent to-transparent" />
+                    <div className="absolute right-3 bottom-2.5 left-3 flex items-center justify-between font-coords text-[8.5px]">
+                      <span style={{ color: realm.metalHex }}>
+                        {realm.realmNameVi}
+                      </span>
+                      <span className="text-white/75">{sign.raDec}</span>
+                    </div>
+                  </div>
+
+                  {/* Distinct Typography per Pillar */}
+                  {idx === 0 && (
+                    <h3 className="font-display mt-5 text-[1.5rem] font-semibold leading-[1.28] text-[var(--ink-primary)]">
+                      <CelestialShimmerTitle accentHex={realm.metalHex}>
+                        {pillar.heading}
+                      </CelestialShimmerTitle>
+                    </h3>
+                  )}
+                  {idx === 1 && (
+                    <h3 className="font-arch mt-5 text-[1.45rem] font-bold tracking-tight leading-[1.24] text-[var(--ink-primary)]">
+                      <KineticWordSweep text={pillar.heading} />
+                    </h3>
+                  )}
+                  {idx === 2 && (
+                    <h3 className="font-editorial mt-5 text-[1.85rem] font-medium italic leading-[1.16] text-[var(--ink-primary)]">
+                      <KineticWordSweep text={pillar.heading} />
+                    </h3>
+                  )}
+
+                  <p
+                    className={`mt-4 text-[15px] leading-[1.84] text-[var(--ink-secondary)] ${
+                      idx === 0 ? "celestial-drop-cap" : ""
+                    }`}
+                  >
+                    {pillar.body}
+                  </p>
+                </div>
+
+                <div
+                  className="mt-6 flex items-center justify-between border-t pt-3.5 font-coords text-[9.5px]"
+                  style={{
+                    borderColor: realm.metalLineCss,
+                    color: isFocus ? realm.metalHex : "var(--ink-muted)",
+                  }}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <ZodiacGlyph sign={sign.id} className="h-3.5 w-3.5" />
+                    {sign.viName} ({sign.latinName})
+                  </span>
+                  <div className="h-7 w-7 rounded-full border bg-black/50 p-1" style={{ borderColor: realm.metalLineCss }}>
+                    <ConstellationSvg
+                      zodiacId={sign.id}
+                      strokeColor={realm.metalHex}
+                      starColor="#fff8e8"
+                    />
                   </div>
                 </div>
               </article>

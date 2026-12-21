@@ -1,12 +1,13 @@
 import type { NextConfig } from "next";
 
 const isGithubPages = process.env.GITHUB_PAGES === "true";
+const isStaticExport = isGithubPages || process.env.STATIC_EXPORT === "true";
 
 const nextConfig: NextConfig = {
-  ...(isGithubPages
+  ...(isStaticExport
     ? {
         output: "export",
-        basePath: "/zodiac-portfolio",
+        ...(isGithubPages ? { basePath: "/zodiac-portfolio" } : {}),
         trailingSlash: true,
       }
     : {

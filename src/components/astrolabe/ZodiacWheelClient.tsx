@@ -11,9 +11,12 @@ import { ConstellationSvg } from "@/components/celestial/ConstellationSvg";
 import { AstrolabeLink } from "./AstrolabeLink";
 import {
   ApertureMaskReveal,
+  CelestialShimmerTitle,
   ConstellationNodeTitle,
+  OrbitalArcUnderline,
   OrbitalCircularText,
   ReticleCoordinateReadout,
+  StarlightScrambleText,
 } from "./AstrolabeTypography";
 
 const OUTER_RING_TEXT =
@@ -117,8 +120,9 @@ export function ZodiacWheelClient() {
       {/* Top Reticle Telemetry */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="font-coords text-[var(--gold)]">
-          TINH ĐỒ 360° · {activeProject.code} ({activeProject.order}/07) ·{" "}
-          {activeRealm.realmNameVi}
+          <StarlightScrambleText
+            text={`TINH ĐỒ 360° · ${activeProject.code} (${activeProject.order}/07) · ${activeRealm.realmNameVi}`}
+          />
         </span>
         <ReticleCoordinateReadout
           longitude={activeProject.longitude}
@@ -319,7 +323,9 @@ export function ZodiacWheelClient() {
                   className="mt-2 max-w-[92%]"
                 >
                   <h1 className="font-engraved text-[clamp(0.95rem,1.45vw,1.32rem)] font-semibold leading-[1.3] text-[var(--ink-primary)]">
-                    {activeProject.title}
+                    <CelestialShimmerTitle accentHex={activeRealm.metalHex}>
+                      {activeProject.title}
+                    </CelestialShimmerTitle>
                   </h1>
                 </ApertureMaskReveal>
 
@@ -403,9 +409,11 @@ export function ZodiacWheelClient() {
                 href={`/projects/${activeProject.slug}`}
                 className="astrolabe-focus font-coords text-[11px] text-[var(--gold)] hover:text-[var(--ink-primary)]"
               >
-                <ConstellationNodeTitle accentColor={activeRealm.metalHex}>
-                  Mở Hồ Sơ Thiên Thể
-                </ConstellationNodeTitle>
+                <OrbitalArcUnderline accentColor={activeRealm.metalHex}>
+                  <ConstellationNodeTitle accentColor={activeRealm.metalHex}>
+                    Mở Hồ Sơ Thiên Thể
+                  </ConstellationNodeTitle>
+                </OrbitalArcUnderline>
               </AstrolabeLink>
             </div>
           </div>
