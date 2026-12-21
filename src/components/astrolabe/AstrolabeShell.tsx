@@ -40,6 +40,7 @@ export function AstrolabeShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (
       pathname === "/projects" ||
+      pathname === "/projects/" ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       return;

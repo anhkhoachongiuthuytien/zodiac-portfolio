@@ -142,34 +142,50 @@ export function KineticWordSweep({
     const nodes = el.querySelectorAll<HTMLElement>("[data-kw]");
     if (!nodes.length) return;
 
-    const ctx = gsap.context(() => {
+    let played = false;
+    const play = () => {
+      if (played) return;
+      played = true;
       gsap.fromTo(
         nodes,
-        { yPercent: 118, opacity: 0, rotateX: -28, filter: "blur(6px)" },
+        { yPercent: 95, opacity: 0, rotateX: -22, filter: "blur(5px)" },
         {
           yPercent: 0,
           opacity: 1,
           rotateX: 0,
           filter: "blur(0px)",
-          duration: 0.82,
-          stagger: 0.05,
+          duration: 0.78,
+          stagger: 0.045,
           delay,
           ease: "power3.out",
-          clearProps: "transform,filter",
-          ...(scrollTriggered
-            ? {
-                scrollTrigger: {
-                  trigger: el,
-                  start: "top 88%",
-                  once: true,
-                },
-              }
-            : {}),
+          clearProps: "transform,filter,opacity",
         }
       );
-    }, el);
+    };
 
-    return () => ctx.revert();
+    if (!scrollTriggered) {
+      play();
+      return;
+    }
+
+    // Set gentle pre-reveal state, then trigger reliably via browser-native IntersectionObserver
+    gsap.set(nodes, { yPercent: 75, opacity: 0.08 });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          play();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -4% 0px", threshold: 0.05 }
+    );
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      gsap.killTweensOf(nodes);
+    };
   }, [delay, scrollTriggered, text]);
 
   return (

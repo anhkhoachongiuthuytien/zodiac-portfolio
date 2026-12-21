@@ -10,6 +10,7 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getProjectBySlug, OWNER_PROFILE } from "@/data/portfolio";
 import { ZODIAC_BY_ID } from "@/data/zodiac";
 import { type CameraMode, useAstrolabeStore } from "@/store/astrolabeStore";
@@ -144,6 +145,7 @@ export function AstrolabeTransitionProvider({
           if (stage) {
             gsap.set(stage, { clearProps: "clipPath,transform,opacity" });
           }
+          ScrollTrigger.refresh();
         },
       });
 

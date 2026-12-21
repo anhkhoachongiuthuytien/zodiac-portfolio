@@ -234,60 +234,52 @@ export function NatalChartClient() {
     window.addEventListener("scroll", onUserScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
 
-    let ctx: gsap.Context | undefined;
+    // Reliable IntersectionObserver + GSAP reveal for bottom Synthesis Pillars & Closing Corona
+    const observers: IntersectionObserver[] = [];
     if (!reduced && rootRef.current) {
-      ctx = gsap.context(() => {
-        const cards = rootRef.current?.querySelectorAll<HTMLElement>(
-          "[data-natal-card]"
-        );
-        cards?.forEach((card, idx) => {
-          gsap.fromTo(
-            card,
-            { opacity: 0, y: 56, rotateX: 8, scale: 0.95 },
-            {
+      const cards = rootRef.current.querySelectorAll<HTMLElement>(
+        "[data-natal-card]"
+      );
+      cards.forEach((card, idx) => {
+        gsap.set(card, { opacity: 0.08, y: 48 });
+        const rule = card.querySelector<HTMLElement>("[data-natal-rule]");
+        if (rule) {
+          gsap.set(rule, { scaleX: 0, transformOrigin: "left center" });
+        }
+
+        const obs = new IntersectionObserver(
+          (entries) => {
+            if (!entries.some((e) => e.isIntersecting)) return;
+            obs.disconnect();
+            gsap.to(card, {
               opacity: 1,
               y: 0,
-              rotateX: 0,
-              scale: 1,
-              duration: 0.85,
-              delay: idx * 0.08,
+              duration: 0.82,
+              delay: idx * 0.09,
               ease: "power3.out",
-              clearProps: "transform",
-              scrollTrigger: {
-                trigger: card,
-                start: "top 86%",
-                once: true,
-              },
-            }
-          );
-
-          const rule = card.querySelector<HTMLElement>("[data-natal-rule]");
-          if (rule) {
-            gsap.fromTo(
-              rule,
-              { scaleX: 0, transformOrigin: "left center" },
-              {
+              clearProps: "transform,opacity",
+            });
+            if (rule) {
+              gsap.to(rule, {
                 scaleX: 1,
                 duration: 0.95,
-                delay: 0.14 + idx * 0.08,
+                delay: 0.14 + idx * 0.09,
                 ease: "power3.out",
-                scrollTrigger: {
-                  trigger: card,
-                  start: "top 86%",
-                  once: true,
-                },
-              }
-            );
-          }
-        });
-      }, rootRef);
+              });
+            }
+          },
+          { rootMargin: "0px 0px -5% 0px", threshold: 0.06 }
+        );
+        obs.observe(card);
+        observers.push(obs);
+      });
     }
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", onUserScroll);
       window.removeEventListener("resize", onScroll);
-      ctx?.revert();
+      observers.forEach((o) => o.disconnect());
     };
   }, [setAstrolabe]);
 
@@ -1080,6 +1072,7 @@ export function NatalChartClient() {
         />
 
         <div
+          data-natal-card
           className="relative z-10 mx-auto max-w-3xl transition-transform duration-300 ease-out"
           style={{
             transform: `rotateX(${coronaTilt.rx}deg) rotateY(${coronaTilt.ry}deg)`,

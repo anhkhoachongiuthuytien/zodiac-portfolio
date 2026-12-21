@@ -159,80 +159,73 @@ export function CardinalStarDialClient() {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
 
-    // Rich GSAP ScrollTrigger kinetic entrance animations for every card & inner text layer
-    let ctx: gsap.Context | undefined;
+    // Reliable IntersectionObserver + GSAP kinetic entrance animations for every chapter & gateway
+    const observers: IntersectionObserver[] = [];
     if (!reduced && rootRef.current) {
-      ctx = gsap.context(() => {
-        const cards = rootRef.current?.querySelectorAll<HTMLElement>(
-          "[data-obs-card]"
+      const cards = rootRef.current.querySelectorAll<HTMLElement>(
+        "[data-obs-card]"
+      );
+      cards.forEach((card) => {
+        const rule = card.querySelector<HTMLElement>("[data-card-rule]");
+        const staggeredLines = card.querySelectorAll<HTMLElement>(
+          "[data-card-line]"
         );
-        cards?.forEach((card) => {
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: card,
-              start: "top 86%",
-              once: true,
-            },
-          });
+        gsap.set(card, { opacity: 0.08, y: 52 });
+        if (rule) gsap.set(rule, { scaleX: 0, transformOrigin: "left center" });
+        if (staggeredLines.length) {
+          gsap.set(staggeredLines, { opacity: 0.08, y: 18 });
+        }
 
-          tl.fromTo(
-            card,
-            {
-              opacity: 0,
-              y: 68,
-              rotateX: 9,
-              scale: 0.94,
-            },
-            {
-              opacity: 1,
-              y: 0,
-              rotateX: 0,
-              scale: 1,
-              duration: 0.85,
-              ease: "power3.out",
-              clearProps: "transform",
-            },
-            0
-          );
-
-          const rule = card.querySelector<HTMLElement>("[data-card-rule]");
-          if (rule) {
-            tl.fromTo(
-              rule,
-              { scaleX: 0, transformOrigin: "left center" },
-              { scaleX: 1, duration: 1.0, ease: "power3.out" },
-              0.12
-            );
-          }
-
-          const staggeredLines = card.querySelectorAll<HTMLElement>(
-            "[data-card-line]"
-          );
-          if (staggeredLines.length) {
-            tl.fromTo(
-              staggeredLines,
-              { opacity: 0, y: 22, filter: "blur(5px)" },
+        const obs = new IntersectionObserver(
+          (entries) => {
+            if (!entries.some((e) => e.isIntersecting)) return;
+            obs.disconnect();
+            const tl = gsap.timeline();
+            tl.to(
+              card,
               {
                 opacity: 1,
                 y: 0,
-                filter: "blur(0px)",
-                duration: 0.72,
-                stagger: 0.09,
+                duration: 0.82,
                 ease: "power3.out",
-                clearProps: "transform,filter",
+                clearProps: "transform,opacity",
               },
-              0.18
+              0
             );
-          }
-        });
-      }, rootRef);
+            if (rule) {
+              tl.to(
+                rule,
+                { scaleX: 1, duration: 0.95, ease: "power3.out" },
+                0.1
+              );
+            }
+            if (staggeredLines.length) {
+              tl.to(
+                staggeredLines,
+                {
+                  opacity: 1,
+                  y: 0,
+                  duration: 0.68,
+                  stagger: 0.07,
+                  ease: "power3.out",
+                  clearProps: "transform,opacity",
+                },
+                0.15
+              );
+            }
+          },
+          { rootMargin: "0px 0px -5% 0px", threshold: 0.05 }
+        );
+        obs.observe(card);
+        observers.push(obs);
+      });
     }
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
-      ctx?.revert();
+      observers.forEach((o) => o.disconnect());
     };
   }, [setAstrolabe]);
 
